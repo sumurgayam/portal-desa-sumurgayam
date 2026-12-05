@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b4f8a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Desa Sumurgayam" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Portal Resmi Desa Sumurgayam</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header>
+    <div class="wadah">
+      <h1 id="judul-portal">Portal Resmi Desa Sumurgayam</h1>
+      <p id="tagline-portal">Layanan Informasi, Administrasi, dan Potensi Desa</p>
+      <p id="lokasi-desa" class="lokasi-header"></p>
+    </div>
+  </header>
+
+  <nav aria-label="Menu utama desa">
+    <div class="nav-list">
+      <a href="#informasi">Informasi Desa</a>
+      <a href="#berita">Berita &amp; Pengumuman</a>
+      <a href="#layanan">Layanan Warga</a>
+      <a href="#potensi">Potensi &amp; UMKM</a>
+      <a href="#transparansi">Transparansi</a>
+      <a href="#pengelola">Panel Pengelola</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="wadah-statistik" class="grid-statistik" aria-label="Ringkasan informasi desa"></section>
+
+    <section id="informasi" class="kartu">
+      <h2>Profil &amp; Wilayah Desa</h2>
+      <p>
+        Pusat informasi profil desa, berita kegiatan, serta data wilayah administratif warga.
+      </p>
+
+      <div id="wadah-banner-utama" class="wadah-banner-utama">
+        <img id="gambar-utama-desa" src="" alt="Gambar utama Desa Sumurgayam" loading="lazy" />
+        <div id="keterangan-gambar-desa" class="teks-keterangan-gambar"></div>
+      </div>
+
+      <div id="wadah-dusun" class="daftar-dusun"></div>
+    </section>
+
+    <section id="berita" class="kartu">
+      <h2>Berita &amp; Pengumuman Terbaru</h2>
+      <p>
+        Informasi kegiatan pemerintahan desa, jadwal pelayanan warga, dan pengumuman resmi.
+      </p>
+      <p id="status-berita" class="meta-item" style="margin-top: 0.4rem;">Memuat berita &amp; pengumuman...</p>
+      <div id="wadah-berita" class="daftar-berita"></div>
+    </section>
+
+    <section id="layanan" class="kartu">
+      <h2>Layanan Administrasi Warga</h2>
+      <p>
+        Ajukan permohonan surat keterangan desa secara daring. Isi data dengan benar sesuai KTP/KK.
+      </p>
+
+      <form id="form-permohonan-surat" class="form-surat">
+        <div class="grup-input">
+          <label for="input-nama">Nama Lengkap Pemohon</label>
+          <input type="text" id="input-nama" name="nama" placeholder="Contoh: Ahmad Fauzi" required />
+        </div>
+
+        <div class="grup-input">
+          <label for="input-nik">Nomor Induk Kependudukan (NIK - 16 Digit)</label>
+          <input
+            type="text"
+            id="input-nik"
+            name="nik"
+            inputmode="numeric"
+            maxlength="16"
+            pattern="\d{16}"
+            placeholder="Masukkan 16 digit NIK"
+            required
+          />
+          <div id="pratinjau-nik" class="info-privasi">
+            Perlindungan Privasi: NIK tidak disimpan di perangkat ini dan akan disamarkan di layar publik (contoh: 3524********0001).
+          </div>
+        </div>
+
+        <div class="grup-input">
+          <label for="pilih-dusun">Asal Dusun</label>
+          <select id="pilih-dusun" name="dusun" required>
+            <option value="">-- Pilih Dusun --</option>
+          </select>
+        </div>
+
+        <div class="grup-input">
+          <label for="pilih-jenis-surat">Jenis Surat yang Diajukan</label>
+          <select id="pilih-jenis-surat" name="jenisSurat" required>
+            <option value="">-- Pilih Jenis Surat --</option>
+            <option value="Surat Pengantar KTP / KK">Surat Pengantar KTP / KK</option>
+            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+            <option value="Surat Keterangan Usaha (SKU)">Surat Keterangan Usaha (SKU)</option>
+            <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+            <option value="Surat Pengantar SKCK">Surat Pengantar SKCK</option>
+          </select>
+        </div>
+
+        <div class="grup-input">
+          <label for="input-wa">Nomor WhatsApp Aktif</label>
+          <input type="tel" id="input-wa" name="whatsapp" placeholder="Contoh: 081234567890" required />
+        </div>
+
+        <div class="grup-input">
+          <label for="input-keperluan">Keterangan / Keperluan Singkat</label>
+          <textarea id="input-keperluan" name="keperluan" rows="2" placeholder="Contoh: Persyaratan pendaftaran sekolah / pengajuan bantuan usaha" required></textarea>
+        </div>
+
+        <button type="submit" id="tombol-kirim-surat" class="tombol-utama">Kirim Permohonan Surat</button>
+      </form>
+
+      <div id="hasil-permohonan" class="kotak-konfirmasi" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="potensi" class="kartu">
+      <h2>Potensi Desa &amp; UMKM</h2>
+      <p>
+        Etalase produk unggulan warga, pelaku UMKM lokal, pertanian, dan kegiatan ekonomi desa.
+      </p>
+      <p id="status-potensi" class="meta-item" style="margin-top: 0.4rem;">Memuat data potensi &amp; UMKM...</p>
+      <div id="wadah-potensi" class="grid-potensi"></div>
+    </section>
+
+    <section id="transparansi" class="kartu">
+      <h2>Transparansi Anggaran &amp; Pembangunan</h2>
+      <p>
+        Ringkasan informasi pengelolaan anggaran dan program pembangunan desa yang mudah dibaca.
+      </p>
+      <p id="status-anggaran" class="meta-item" style="margin-top: 0.4rem;">Memuat data transparansi anggaran...</p>
+      <div class="wadah-tabel">
+        <table class="tabel-anggaran">
+          <thead>
+            <tr>
+              <th>Uraian Program</th>
+              <th>Sumber Dana</th>
+              <th class="angka-kanan">Pagu</th>
+              <th class="angka-kanan">Realisasi</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="badan-tabel-anggaran"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pengelola" class="kartu">
+      <h2>Akses &amp; Panduan Perangkat Desa</h2>
+      <p>
+        Pengelolaan data portal dilakukan melalui Google Sheets resmi desa agar mudah diperbarui oleh petugas berwenang tanpa pengaturan teknis yang rumit.
+      </p>
+
+      <div class="daftar-panduan-admin">
+        <article class="kartu-panduan">
+          <h3>1. Permohonan Surat</h3>
+          <p>
+            Cek baris baru di tab <strong>permohonan_surat</strong>, perbarui kolom <strong>status</strong> menjadi <em>Diproses</em> atau <em>Selesai</em>, lalu hubungi pemohon.
+          </p>
+        </article>
+
+        <article class="kartu-panduan">
+          <h3>2. Berita &amp; Pengumuman</h3>
+          <p>
+            Tambahkan baris di tab <strong>berita_pengumuman</strong> dan isi <strong>status_terbit</strong> dengan <em>Terbit</em> agar tampil di halaman depan.
+          </p>
+        </article>
+
+        <article class="kartu-panduan">
+          <h3>3. Potensi &amp; UMKM</h3>
+          <p>
+            Catat usaha warga di tab <strong>potensi_umkm</strong> dan setel <strong>tampil_publik</strong> menjadi <em>YA</em> untuk menampilkannya.
+          </p>
+        </article>
+
+        <article class="kartu-panduan">
+          <h3>4. Transparansi Anggaran</h3>
+          <p>
+            Isi <strong>pagu_anggaran</strong> dan <strong>realisasi</strong> dengan angka murni di tab <strong>transparansi_anggaran</strong> agar format Rupiah tampil otomatis.
+          </p>
+        </article>
+      </div>
+
+      <div class="catatan-keamanan-admin">
+        <strong>Keamanan Data Warga:</strong> Jangan membagikan tautan edit Spreadsheet ke publik. NIK warga tidak disimpan di penyimpanan lokal browser dan disamarkan pada tampilan publik.
+      </div>
+
+      <div class="aksi-admin">
+        <a id="tautan-spreadsheet-admin" href="#" target="_blank" rel="noopener noreferrer" class="tombol-sekunder" style="display: none;">
+          Buka Database Google Sheets
+        </a>
+        <span id="status-koneksi-admin" class="meta-item">
+          Status koneksi backend diperiksa dari js/config.js.
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <footer id="teks-footer">
+    Portal Desa Sumurgayam
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function perbaruiInfoPengelola() {
+      if (typeof DESA_CONFIG === "undefined") return;
+      const backend = DESA_CONFIG.endpointBackend || {};
+      const sheetId = String(backend.googleSheetId || "").trim();
+      const urlScript = String(backend.googleAppsScriptUrl || "").trim();
+      const tautanSheet = document.getElementById("tautan-spreadsheet-admin");
+      const statusAdmin = document.getElementById("status-koneksi-admin");
+
+      if (tautanSheet && sheetId) {
+        tautanSheet.href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/edit`;
+        tautanSheet.style.display = "inline-block";
+      }
+
+      if (statusAdmin) {
+        statusAdmin.textContent = urlScript
+          ? "Backend Google Apps Script sudah terhubung di js/config.js."
+          : "URL Google Apps Script belum diisi di js/config.js (halaman memakai data contoh lokal).";
+      }
+    })();
+  </script>
+</body>
+</html>

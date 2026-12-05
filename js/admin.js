@@ -166,9 +166,14 @@
         elStatus.textContent = "Data rekap berhasil diperbarui dari Google Apps Script.";
       }
     } catch (err) {
+      perbaruiRingkasan([], [], []);
+      renderSurat([]);
+      renderUmkm([]);
+      renderMasukan([]);
       if (elStatus) {
         elStatus.textContent = `Kendala memuat rekap: ${err.message}`;
       }
+    }
     } finally {
       if (btnMuat) {
         btnMuat.disabled = false;

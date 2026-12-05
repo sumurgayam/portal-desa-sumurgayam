@@ -1,0 +1,476 @@
+:root {
+  --biru-utama: #0b4f8a;
+  --biru-gelap: #073259;
+  --aksen-emas: #d97706;
+  --aksen-emas-lembut: #fef3c7;
+  --latar: #eef3f8;
+  --kartu: #ffffff;
+  --teks: #1e293b;
+  --teks-redup: #475569;
+  --garis: #cbd5e1;
+  --hijau-aman: #065f46;
+  --latar-hijau: #ecfdf5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--latar);
+  color: var(--teks);
+  line-height: 1.5;
+}
+
+header {
+  background: linear-gradient(135deg, var(--biru-utama), var(--biru-gelap));
+  color: #ffffff;
+  padding: 1.5rem 1rem;
+  border-bottom: 4px solid var(--aksen-emas);
+}
+
+.wadah {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 0.5rem;
+}
+
+header h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.25rem;
+}
+
+header p {
+  font-size: 0.95rem;
+  opacity: 0.94;
+}
+
+.lokasi-header {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--aksen-emas-lembut);
+  font-weight: 600;
+}
+
+nav {
+  background-color: var(--kartu);
+  border-bottom: 1px solid var(--garis);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 2px 6px rgba(7, 50, 89, 0.06);
+}
+
+.nav-list {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding: 0.65rem 1rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.nav-list a {
+  text-decoration: none;
+  color: var(--teks);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.nav-list a:hover {
+  background-color: var(--aksen-emas-lembut);
+  color: var(--biru-gelap);
+}
+
+main {
+  max-width: 960px;
+  margin: 1.25rem auto;
+  padding: 0 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+/* Kartu Statistik Ringkas */
+.grid-statistik {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+}
+
+.kartu-stat {
+  background-color: var(--kartu);
+  border: 1px solid var(--garis);
+  border-top: 3px solid var(--biru-utama);
+  border-radius: 10px;
+  padding: 0.85rem 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.kartu-stat:nth-child(2n) {
+  border-top-color: var(--aksen-emas);
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--teks-redup);
+}
+
+.stat-nilai {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--biru-gelap);
+}
+
+.stat-catatan {
+  font-size: 0.8rem;
+  color: var(--teks-redup);
+}
+
+.kartu {
+  background-color: var(--kartu);
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  padding: 1.15rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.kartu h2 {
+  font-size: 1.15rem;
+  color: var(--biru-utama);
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--aksen-emas-lembut);
+}
+
+.kartu p {
+  color: var(--teks-redup);
+  font-size: 0.95rem;
+}
+
+/* Gambar / Banner Utama Portal */
+.wadah-banner-utama {
+  margin-top: 0.85rem;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--garis);
+  background-color: #e2e8f0;
+  display: none;
+}
+
+.wadah-banner-utama img {
+  display: block;
+  width: 100%;
+  max-height: 290px;
+  object-fit: cover;
+}
+
+.teks-keterangan-gambar {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--teks-redup);
+  background-color: #f8fafc;
+}
+
+.daftar-dusun {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.lencana-dusun {
+  background-color: #e0f2fe;
+  color: var(--biru-gelap);
+  border: 1px solid #bae6fd;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+}
+
+/* Tampilan Berita & Pengumuman */
+.daftar-berita {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.kartu-berita {
+  border: 1px solid var(--garis);
+  border-left: 4px solid var(--aksen-emas);
+  border-radius: 8px;
+  padding: 0.9rem;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.meta-berita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: var(--teks-redup);
+}
+
+.lencana-berita {
+  background-color: var(--aksen-emas-lembut);
+  color: #92400e;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.kartu-berita h3 {
+  font-size: 1rem;
+  color: var(--teks);
+}
+
+/* Gaya Formulir Layanan Warga */
+.form-surat {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.grup-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.grup-input label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.grup-input input,
+.grup-input select,
+.grup-input textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--garis);
+  border-radius: 7px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  background-color: #ffffff;
+}
+
+.grup-input input:focus,
+.grup-input select:focus,
+.grup-input textarea:focus {
+  outline: none;
+  border-color: var(--biru-utama);
+  box-shadow: 0 0 0 2px rgba(11, 79, 138, 0.16);
+}
+
+.info-privasi {
+  font-size: 0.82rem;
+  color: var(--hijau-aman);
+  background-color: var(--latar-hijau);
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid #a7f3d0;
+}
+
+.tombol-utama {
+  background-color: var(--biru-utama);
+  color: #ffffff;
+  border: none;
+  padding: 0.72rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.tombol-utama:hover {
+  background-color: var(--biru-gelap);
+}
+
+.kotak-konfirmasi {
+  display: none;
+  margin-top: 1rem;
+  padding: 0.9rem;
+  background-color: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.kotak-konfirmasi h3 {
+  font-size: 1rem;
+  color: var(--biru-utama);
+  margin-bottom: 0.4rem;
+}
+
+.catatan-backend {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--biru-utama);
+}
+
+/* Tampilan Potensi Desa & UMKM */
+.grid-potensi {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.85rem;
+}
+
+.kartu-item {
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  padding: 0.9rem;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lencana-kategori {
+  align-self: flex-start;
+  background-color: #dbeafe;
+  color: var(--biru-utama);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+
+.kartu-item h3 {
+  font-size: 1rem;
+  color: var(--teks);
+}
+
+.meta-item {
+  font-size: 0.82rem;
+  color: var(--teks-redup);
+}
+
+/* Tampilan Transparansi Anggaran */
+.wadah-tabel {
+  margin-top: 0.9rem;
+  overflow-x: auto;
+}
+
+.tabel-anggaran {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 580px;
+}
+
+.tabel-anggaran th,
+.tabel-anggaran td {
+  border: 1px solid var(--garis);
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabel-anggaran th {
+  background-color: #e2e8f0;
+  color: var(--teks);
+  font-weight: 700;
+}
+
+.angka-kanan {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.status-proyek {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background-color: #e0f2fe;
+  color: var(--biru-gelap);
+}
+
+/* Bagian Akses & Panduan Perangkat Desa */
+.daftar-panduan-admin {
+  margin-top: 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.kartu-panduan {
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  padding: 0.85rem;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.kartu-panduan h3 {
+  font-size: 0.95rem;
+  color: var(--biru-utama);
+}
+
+.kartu-panduan p {
+  font-size: 0.86rem;
+}
+
+.catatan-keamanan-admin {
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 7px;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  font-size: 0.85rem;
+}
+
+.aksi-admin {
+  margin-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.tombol-sekunder {
+  background-color: #ffffff;
+  color: var(--biru-utama);
+  border: 1px solid var(--biru-utama);
+  padding: 0.55rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 7px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.tombol-sekunder:hover {
+  background-color: #eff6ff;
+}
+
+footer {
+  text-align: center;
+  color: var(--teks-redup);
+  font-size: 0.85rem;
+  padding: 1.5rem 1rem 2rem;
+}

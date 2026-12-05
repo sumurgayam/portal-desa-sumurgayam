@@ -88,8 +88,8 @@ const DESA_CONFIG = {
   },
   endpointBackend: {
     // Isi URL Web App Google Apps Script saat backend siap dihubungkan
-    googleAppsScriptUrl: "https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec",
-    googleSheetId: "1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak"
+    googleAppsScriptUrl: https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec,
+    googleSheetId: 1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak
   }
 };
 

@@ -203,6 +203,91 @@
         </span>
       </div>
     </section>
+
+    <section id="sotk" class="kartu">
+      <h2>Struktur Organisasi &amp; Tata Kerja (SOTK)</h2>
+      <p>
+        Susunan aparatur pemerintahan dan pembagian bidang pelayanan Desa Sumurgayam.
+      </p>
+      <p id="status-sotk" class="meta-item" style="margin-top: 0.4rem;">Memuat data SOTK...</p>
+      <div id="wadah-sotk" class="grid-sotk"></div>
+    </section>
+
+    <section id="aspirasi-umkm" class="kartu">
+      <h2>Masukan Warga &amp; Pendaftaran UMKM</h2>
+      <p>
+        Sampaikan saran pembangunan/pelayanan desa atau daftarkan usaha warga untuk diverifikasi perangkat desa sebelum tayang.
+      </p>
+
+      <div class="baris-pilihan-form" role="tablist" aria-label="Pilih formulir warga">
+        <button type="button" id="tab-form-masukan" class="tombol-tab aktif">Kirim Masukan Warga</button>
+        <button type="button" id="tab-form-umkm" class="tombol-tab">Daftarkan UMKM Warga</button>
+      </div>
+
+      <!-- Form Masukan Warga -->
+      <form id="form-masukan-warga" class="form-surat">
+        <div class="grup-input">
+          <label for="masukan-nama">Nama (Opsional / Inisial)</label>
+          <input type="text" id="masukan-nama" placeholder="Contoh: Warga Dusun Padeg" />
+        </div>
+        <div class="grup-input">
+          <label for="masukan-dusun">Wilayah Dusun</label>
+          <select id="masukan-dusun" required>
+            <option value="">-- Pilih Dusun --</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="masukan-topik">Topik Masukan</label>
+          <select id="masukan-topik" required>
+            <option value="">-- Pilih Topik --</option>
+            <option value="Pelayanan Administrasi">Pelayanan Administrasi</option>
+            <option value="Infrastruktur & Jalan">Infrastruktur &amp; Jalan</option>
+            <option value="Kebersihan & Lingkungan">Kebersihan &amp; Lingkungan</option>
+            <option value="Kegiatan & Sosial Desa">Kegiatan &amp; Sosial Desa</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="masukan-isi">Isi Masukan / Saran</label>
+          <textarea id="masukan-isi" rows="3" placeholder="Tuliskan masukan Anda secara jelas dan sopan" required></textarea>
+        </div>
+        <button type="submit" id="tombol-kirim-masukan" class="tombol-utama">Kirim Masukan</button>
+      </form>
+
+      <!-- Form Pendaftaran UMKM Warga -->
+      <form id="form-daftar-umkm" class="form-surat" style="display: none;">
+        <div class="grup-input">
+          <label for="umkm-nama-usaha">Nama Usaha / Produk</label>
+          <input type="text" id="umkm-nama-usaha" placeholder="Contoh: Keripik Pisang Sumuran" required />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-kategori">Kategori</label>
+          <select id="umkm-kategori" required>
+            <option value="">-- Pilih Kategori --</option>
+            <option value="Kuliner & Olahan">Kuliner &amp; Olahan</option>
+            <option value="Pertanian & Perikanan">Pertanian &amp; Perikanan</option>
+            <option value="Kerajinan">Kerajinan</option>
+            <option value="Jasa & Toko">Jasa &amp; Toko</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="umkm-dusun">Lokasi Dusun</label>
+          <select id="umkm-dusun" required>
+            <option value="">-- Pilih Dusun --</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="umkm-pemilik">Nama Pemilik / Kontak Singkat</label>
+          <input type="text" id="umkm-pemilik" placeholder="Contoh: Ibu Siti (0812...)" required />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-deskripsi">Deskripsi Singkat Usaha</label>
+          <textarea id="umkm-deskripsi" rows="2" placeholder="Jelaskan produk atau layanan unggulan usaha Anda" required></textarea>
+        </div>
+        <button type="submit" id="tombol-kirim-umkm" class="tombol-utama">Ajukan Pendaftaran UMKM</button>
+      </form>
+
+      <div id="hasil-aspirasi-umkm" class="kotak-konfirmasi" role="status" aria-live="polite"></div>
+    </section>
   </main>
 
   <footer id="teks-footer">

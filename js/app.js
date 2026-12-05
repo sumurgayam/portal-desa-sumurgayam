@@ -84,6 +84,171 @@
     elFooter.textContent = `© ${identitas.tahunAnggaranAktif} ${identitas.namaResmi} — Layanan Informasi & Administrasi Desa`;
   }
 
+  // Isi dropdown dusun untuk form masukan & pendaftaran UMKM
+  if (Array.isArray(wilayah.dusun)) {
+    ["masukan-dusun", "umkm-dusun"].forEach((idSelect) => {
+      const elSelect = document.getElementById(idSelect);
+      if (!elSelect) return;
+      wilayah.dusun.forEach((namaDusun) => {
+        const opsi = document.createElement("option");
+        opsi.value = namaDusun;
+        opsi.textContent = namaDusun;
+        elSelect.appendChild(opsi);
+      });
+    });
+  }
+
+  // Render bagian SOTK
+  const wadahSotk = document.getElementById("wadah-sotk");
+  const statusSotk = document.getElementById("status-sotk");
+  const contohSotk = Array.isArray(DESA_CONFIG.sotk) ? DESA_CONFIG.sotk : [];
+
+  function renderSotk(daftar) {
+    if (!wadahSotk) return;
+    wadahSotk.innerHTML = "";
+    if (!daftar.length) {
+      wadahSotk.innerHTML = "<p>Data SOTK belum tersedia.</p>";
+      return;
+    }
+    daftar.forEach((orang) => {
+      const kartu = document.createElement("article");
+      kartu.className = "kartu-sotk";
+      kartu.innerHTML = `
+        <span class="jabatan-sotk">${orang.jabatan || "Aparatur Desa"}</span>
+        <strong class="nama-sotk">${orang.nama || "-"}</strong>
+        <span class="bidang-sotk">${orang.bidang || ""}</span>
+      `;
+      wadahSotk.appendChild(kartu);
+    });
+  }
+
+  ambilDataPublikSheet("sotk", contohSotk).then((res) => {
+    renderSotk(res.data);
+    if (statusSotk) {
+      statusSotk.textContent =
+        res.sumber === "google_sheets"
+          ? `Menampilkan ${res.data.length} data SOTK dari Google Sheets (tab sotk).`
+          : "Menampilkan susunan SOTK awal dari konfigurasi portal.";
+    }
+  });
+
+  // Pergantian tab form Masukan Warga & Pendaftaran UMKM
+  const tabMasukan = document.getElementById("tab-form-masukan");
+  const tabUmkm = document.getElementById("tab-form-umkm");
+  const formMasukan = document.getElementById("form-masukan-warga");
+  const formUmkm = document.getElementById("form-daftar-umkm");
+  const kotakHasilWarga = document.getElementById("hasil-aspirasi-umkm");
+
+  if (tabMasukan && tabUmkm && formMasukan && formUmkm) {
+    tabMasukan.addEventListener("click", function () {
+      tabMasukan.classList.add("aktif");
+      tabUmkm.classList.remove("aktif");
+      formMasukan.style.display = "grid";
+      formUmkm.style.display = "none";
+      if (kotakHasilWarga) kotakHasilWarga.style.display = "none";
+    });
+
+    tabUmkm.addEventListener("click", function () {
+      tabUmkm.classList.add("aktif");
+      tabMasukan.classList.remove("aktif");
+      formUmkm.style.display = "grid";
+      formMasukan.style.display = "none";
+      if (kotakHasilWarga) kotakHasilWarga.style.display = "none";
+    });
+  }
+
+  async function kirimDataWarga(payload, tombol, judulSukses) {
+    if (!kotakHasilWarga) return;
+    kotakHasilWarga.style.display = "block";
+    kotakHasilWarga.innerHTML = "<p>Mengirim data ke sistem desa...</p>";
+    if (tombol) {
+      tombol.disabled = true;
+      tombol.textContent = "Mengirim...";
+    }
+
+    try {
+      if (!urlAppsScript) {
+        const kodeSimulasi = "WRG-" + Date.now().toString().slice(-5);
+        kotakHasilWarga.innerHTML = `
+          <h3>${judulSukses} (Simulasi Lokal)</h3>
+          <p><strong>Kode Referensi:</strong> ${kodeSimulasi}</p>
+          <p class="catatan-backend">
+            Isi googleAppsScriptUrl di js/config.js agar kiriman langsung masuk ke Google Sheets dengan status menunggu moderasi.
+          </p>
+        `;
+      } else {
+        const respon = await fetch(urlAppsScript, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const hasil = await respon.json();
+        if (!respon.ok || !hasil.sukses) {
+          throw new Error(hasil.pesan || "Gagal menyimpan data ke server.");
+        }
+        kotakHasilWarga.innerHTML = `
+          <h3>${judulSukses}</h3>
+          <p><strong>Kode Referensi:</strong> ${hasil.kode_layanan || "TERCATAT"}</p>
+          <p><strong>Status:</strong> ${hasil.status || "Menunggu Verifikasi"}</p>
+          <p class="catatan-backend">Terima kasih atas partisipasi warga Desa Sumurgayam.</p>
+        `;
+      }
+      return true;
+    } catch (err) {
+      kotakHasilWarga.innerHTML = `
+        <h3>Pengiriman Belum Berhasil</h3>
+        <p>${err.message}</p>
+      `;
+      return false;
+    } finally {
+      if (tombol) {
+        tombol.disabled = false;
+        tombol.textContent =
+          payload.aksi === "simpan_masukan" ? "Kirim Masukan" : "Ajukan Pendaftaran UMKM";
+      }
+    }
+  }
+
+  if (formMasukan) {
+    formMasukan.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const sukses = await kirimDataWarga(
+        {
+          aksi: "simpan_masukan",
+          nama_warga: document.getElementById("masukan-nama").value.trim() || "Warga",
+          dusun: document.getElementById("masukan-dusun").value,
+          topik: document.getElementById("masukan-topik").value,
+          isi_masukan: document.getElementById("masukan-isi").value.trim(),
+          status: "Menunggu Verifikasi"
+        },
+        document.getElementById("tombol-kirim-masukan"),
+        "Masukan Warga Berhasil Dikirim"
+      );
+      if (sukses) formMasukan.reset();
+    });
+  }
+
+  if (formUmkm) {
+    formUmkm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const sukses = await kirimDataWarga(
+        {
+          aksi: "daftar_umkm",
+          nama_usaha: document.getElementById("umkm-nama-usaha").value.trim(),
+          kategori: document.getElementById("umkm-kategori").value,
+          dusun: document.getElementById("umkm-dusun").value,
+          pemilik_kontak: document.getElementById("umkm-pemilik").value.trim(),
+          deskripsi: document.getElementById("umkm-deskripsi").value.trim(),
+          tampil_publik: "TIDAK",
+          status_verifikasi: "Menunggu Moderasi"
+        },
+        document.getElementById("tombol-kirim-umkm"),
+        "Pendaftaran UMKM Berhasil Diajukan"
+      );
+      if (sukses) formUmkm.reset();
+    });
+  }
+
   // 1. Privasi NIK & Formulir Permohonan Surat
   const pesanAwalNik =
     "Perlindungan Privasi: NIK tidak disimpan di perangkat ini dan akan disamarkan di layar publik (contoh: 3524********0001).";

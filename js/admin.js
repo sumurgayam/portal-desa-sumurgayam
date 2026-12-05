@@ -145,10 +145,10 @@
   }
 
   async function muatRekapAdmin() {
-    if (!urlAppsScript) {
+    const token = elToken ? elToken.value.trim() : "";
+    if (!token) {
       if (elStatus) {
-        elStatus.textContent =
-          "googleAppsScriptUrl belum diisi di js/config.js. Gunakan tombol Buka Google Sheets atau lengkapi endpoint Apps Script.";
+        elStatus.textContent = "Masukkan token operator terlebih dahulu sebelum memuat rekap.";
       }
       perbaruiRingkasan([], [], []);
       renderSurat([]);
@@ -157,11 +157,17 @@
       return;
     }
 
+    if (btnMuat) {
+      btnMuat.disabled = true;
+      btnMuat.textContent = "Memuat...";
+    }
+    if (elStatus) elStatus.textContent = "Mengambil data rekap dari Google Apps Script...";
+
     try {
-   const paramToken = token ? `&token=${encodeURIComponent(token)}` : "";
-   const url = `${urlAppsScript}?aksi=rekap_admin${paramToken}`;
-   const respon = await fetch(url);
-   const hasil = await respon.json();
+      const paramToken = token ? `&token=${encodeURIComponent(token)}` : "";
+      const url = `${urlAppsScript}?aksi=rekap_admin${paramToken}`;
+      const respon = await fetch(url);
+      const hasil = await respon.json();
 
    if (!respon.ok || !hasil.sukses) {
      throw new Error(hasil.pesan || "Gagal memuat data rekap admin.");

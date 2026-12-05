@@ -474,3 +474,64 @@ footer {
   font-size: 0.85rem;
   padding: 1.5rem 1rem 2rem;
 }
+
+/* Grid SOTK */
+.grid-sotk {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.8rem;
+}
+
+.kartu-sotk {
+  border: 1px solid var(--garis);
+  border-top: 3px solid var(--biru-utama);
+  border-radius: 8px;
+  padding: 0.85rem;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.jabatan-sotk {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--aksen-emas);
+  text-transform: uppercase;
+}
+
+.nama-sotk {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--biru-gelap);
+}
+
+.bidang-sotk {
+  font-size: 0.85rem;
+  color: var(--teks-redup);
+}
+
+/* Tombol Pilih Form Aspirasi / UMKM */
+.baris-pilihan-form {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tombol-tab {
+  background-color: #e2e8f0;
+  color: var(--teks);
+  border: none;
+  padding: 0.5rem 0.85rem;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-tab.aktif {
+  background-color: var(--biru-utama);
+  color: #ffffff;
+}

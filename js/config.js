@@ -17,7 +17,7 @@ const DESA_CONFIG = {
       "Dusun Sumurgayam",
       "Dusun Padeg",
       "Dusun Sumuran"
-    ]
+    ],
     // Tambahkan di dalam objek DESA_CONFIG:
   sotk: [
     {

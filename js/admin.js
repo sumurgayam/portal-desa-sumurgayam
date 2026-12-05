@@ -15,7 +15,7 @@
 
   const elTotalSurat = document.getElementById("rekap-total-surat");
   const elMenungguSurat = document.getElementById("rekap-menunggu-surat");
-  const elTotalMasukan = document.getElementById("rekap-total-masukan");
+  const elTotalMasukan = document.getElementById("rekap-total-masuk");
   const elTotalUmkm = document.getElementById("rekap-total-umkm");
 
   const tbodySurat = document.getElementById("tabel-rekap-surat");

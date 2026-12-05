@@ -122,15 +122,22 @@
   }
 
   function perbaruiRingkasan(surat, umkm, masukan) {
-    const daftarSurat = Array.isArray(surat) ? surat : [];
-    const daftarUmkm = Array.isArray(umkm) ? umkm : [];
-    const daftarMasukan = Array.isArray(masukan) ? masukan : [];
+    const daftarSurat = (Array.isArray(surat) ? surat : []).filter((item) =>
+      Object.values(item || {}).some((val) => String(val || "").trim() !== "")
+    );
+    const daftarUmkm = (Array.isArray(umkm) ? umkm : []).filter((item) =>
+      Object.values(item || {}).some((val) => String(val || "").trim() !== "")
+    );
+    const daftarMasukan = (Array.isArray(masukan) ? masukan : []).filter((item) =>
+      Object.values(item || {}).some((val) => String(val || "").trim() !== "")
+    );
 
     if (elTotalSurat) elTotalSurat.textContent = String(daftarSurat.length);
     if (elMenungguSurat) {
-      const menunggu = daftarSurat.filter(
-        (s) => String(s.status || "").toLowerCase().includes("menunggu")
-      ).length;
+      const menunggu = daftarSurat.filter((s) => {
+        const st = String((s && (s.status || s.Status)) || "").toLowerCase();
+        return !st || st.includes("menunggu");
+      }).length;
       elMenungguSurat.textContent = String(menunggu);
     }
     if (elTotalUmkm) elTotalUmkm.textContent = String(daftarUmkm.length);

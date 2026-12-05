@@ -18,6 +18,34 @@ const DESA_CONFIG = {
       "Dusun Padeg",
       "Dusun Sumuran"
     ]
+    // Tambahkan di dalam objek DESA_CONFIG:
+  sotk: [
+    {
+      jabatan: "Kepala Desa",
+      nama: "Nama Kepala Desa",
+      bidang: "Penyelenggaraan Pemerintahan Desa"
+    },
+    {
+      jabatan: "Sekretaris Desa",
+      nama: "Nama Sekretaris Desa",
+      bidang: "Administrasi, Perencanaan & Ketatausahaan"
+    },
+    {
+      jabatan: "Kasi Pelayanan",
+      nama: "Nama Kasi Pelayanan",
+      bidang: "Pelayanan Administrasi & Kependudukan"
+    },
+    {
+      jabatan: "Kepala Dusun",
+      nama: "Koordinator Wilayah Dusun",
+      bidang: "Dusun Sumurgayam, Dusun Padeg & Dusun Sumuran"
+    }
+  ],
+  pengajuanWarga: {
+    sheetMasukan: "masukan_warga",
+    sheetUmkm: "pendaftaran_umkm"
+  },
+    
   },
   tampilan: {
     // Letakkan foto ringan di folder assets/, contoh: "assets/banner-desa.jpg"

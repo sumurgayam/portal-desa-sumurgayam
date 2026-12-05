@@ -2,8 +2,8 @@
   const cfg = window.DESA_CONFIG || {};
   const identitas = cfg.identitasDesa || {};
   const endpoint = cfg.endpointBackend || {};
-  const urlAppsScript = (endpoint.googleAppsScriptUrl || "").trim();
-  const sheetId = (endpoint.googleSheetId || "").trim();
+  const urlAppsScript = (endpoint.googleAppsScriptUrl || "https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec").trim();
+  const sheetId = (endpoint.googleSheetId || "1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak").trim();
 
   const elJudul = document.getElementById("admin-judul");
   const elSubjudul = document.getElementById("admin-subjudul");

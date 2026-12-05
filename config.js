@@ -21,7 +21,7 @@ const DESA_CONFIG = {
   },
   tampilan: {
     // Letakkan foto ringan di folder assets/, contoh: "assets/banner-desa.jpg"
-    gambarUtama: "assets/banner-desa.jpg",
+    gambarUtama: "banner-desa.jpg",
     keteranganGambar: "Suasana pelayanan dan potensi wilayah Desa Sumurgayam",
     warna: {
       biruUtama: "#0b4f8a",

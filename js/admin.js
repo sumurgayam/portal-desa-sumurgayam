@@ -151,30 +151,16 @@
     }
 
     const token = elToken ? elToken.value.trim() : "";
-    if (btnMuat) {
-      btnMuat.disabled = true;
-      btnMuat.textContent = "Memuat...";
-    }
-    if (elStatus) elStatus.textContent = "Mengambil data rekap dari Google Apps Script...";
-
-    try {
-      const paramToken = token ? `&token=${encodeURIComponent(token)}` : "";
-      const url = `${urlAppsScript}?aksi=rekap_admin${paramToken}`;
-      const respon = await fetch(url);
-      const hasil = await respon.json();
-
-      if (!respon.ok || !hasil.sukses) {
-        throw new Error(hasil.pesan || "Gagal memuat data rekap admin.");
+    if (!token) {
+      if (elStatus) {
+        elStatus.textContent = "Masukkan token operator terlebih dahulu sebelum memuat rekap.";
       }
-
-      const surat = hasil.permohonan_surat || [];
-      const umkm = hasil.pendaftaran_umkm || [];
-      const masukan = hasil.masukan_warga || [];
-
-      perbaruiRingkasan(surat, umkm, masukan);
-      renderSurat(surat);
-      renderUmkm(umkm);
-      renderMasukan(masukan);
+      perbaruiRingkasan([], [], []);
+      renderSurat([]);
+      renderUmkm([]);
+      renderMasukan([]);
+      return;
+    }
 
       if (elStatus) {
         elStatus.textContent = "Data rekap berhasil diperbarui dari Google Apps Script.";

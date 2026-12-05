@@ -164,7 +164,7 @@
 
       if (elStatus) {
         elStatus.textContent = "Data rekap berhasil diperbarui dari Google Apps Script.";
-      },
+      }
     
     } catch (err) {
       perbaruiRingkasan([], [], []);

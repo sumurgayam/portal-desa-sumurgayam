@@ -150,40 +150,43 @@
       return;
     }
 
-    const token = elToken ? elToken.value.trim() : "";
-    if (!token) {
-      if (elStatus) {
-        elStatus.textContent = "Masukkan token operator terlebih dahulu sebelum memuat rekap.";
-      }
-      perbaruiRingkasan([], [], []);
-      renderSurat([]);
-      renderUmkm([]);
-      renderMasukan([]);
-      return;
-    }
+    try {
+   const paramToken = token ? `&token=${encodeURIComponent(token)}` : "";
+   const url = `${urlAppsScript}?aksi=rekap_admin${paramToken}`;
+   const respon = await fetch(url);
+   const hasil = await respon.json();
 
-      if (elStatus) {
-        elStatus.textContent = "Data rekap berhasil diperbarui dari Google Apps Script.";
-      }
-    }
-  
-    } catch (err) {
-      perbaruiRingkasan([], [], []);
-      renderSurat([]);
-      renderUmkm([]);
-      renderMasukan([]);
-      if (elStatus) {
-        elStatus.textContent = `Kendala memuat rekap: ${err.message}`;
-      }
-    }
- 
-    } finally {
-      if (btnMuat) {
-        btnMuat.disabled = false;
-        btnMuat.textContent = "Muat Rekap Data";
-      }
-    }
-  }
+   if (!respon.ok || !hasil.sukses) {
+     throw new Error(hasil.pesan || "Gagal memuat data rekap admin.");
+   }
+
+   const surat = hasil.permohonan_surat || [];
+   const umkm = hasil.pendaftaran_umkm || [];
+   const masukan = hasil.masukan_warga || [];
+
+   perbaruiRingkasan(surat, umkm, masukan);
+   renderSurat(surat);
+   renderUmkm(umkm);
+   renderMasukan(masukan);
+
+   if (elStatus) {
+     elStatus.textContent = "Data rekap berhasil diperbarui dari Google Apps Script.";
+   }
+ } catch (err) {
+   perbaruiRingkasan([], [], []);
+   renderSurat([]);
+   renderUmkm([]);
+   renderMasukan([]);
+   if (elStatus) {
+     elStatus.textContent = `Kendala memuat rekap: ${err.message}`;
+   }
+ } finally {
+   if (btnMuat) {
+     btnMuat.disabled = false;
+     btnMuat.textContent = "Muat Rekap Data";
+   }
+ }
+ }
 
   if (btnMuat) {
     btnMuat.addEventListener("click", muatRekapAdmin);

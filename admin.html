@@ -1,1 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b4f8a" />
+  <title>Panel Perangkat Desa — Desa Sumurgayam</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <header class="admin-header">
+    <div class="wadah admin-header-isi">
+      <div>
+        <h1 id="admin-judul">Panel Perangkat Desa</h1>
+        <p id="admin-subjudul">Kelola rekap permohonan surat, moderasi UMKM, masukan warga &amp; tautan spreadsheet.</p>
+      </div>
+      <div class="admin-aksi-atas">
+        <a href="index.html" class="tombol-sekunder">Lihat Halaman Warga</a>
+        <a id="tautan-spreadsheet-admin" href="#" target="_blank" rel="noopener noreferrer" class="tombol-emas" style="display: none;">
+          Buka Google Sheets
+        </a>
+      </div>
+    </div>
+  </header>
 
+  <main class="wadah">
+    <section class="kartu peringatan-privasi">
+      <h2>Catatan Keamanan &amp; Privasi Data Warga</h2>
+      <p>
+        Data permohonan surat dan masukan warga bersifat internal pelayanan desa. Jangan membagikan tautan edit
+        Google Sheets ke publik, dan selalu gunakan akun perangkat desa yang berwenang saat membuka lembar kerja.
+      </p>
+    </section>
+
+    <section class="kartu">
+      <h2>Kunci Akses / Token Operator (Opsional)</h2>
+      <p>
+        Jika diaktifkan pada Google Apps Script, masukkan token/kode akses operator di bawah ini agar panel dapat
+        mengambil rekap data internal dari server. Jika belum memakai token di Apps Script, cukup klik <strong>Muat Rekap Data</strong>.
+      </p>
+      <div class="baris-token">
+        <input type="password" id="input-token-admin" placeholder="Masukkan kode akses operator (jika dipakai)" autocomplete="off" />
+        <button type="button" id="tombol-muat-admin" class="tombol-utama">Muat Rekap Data</button>
+        <button type="button" id="tombol-bersihkan-token" class="tombol-sekunder">Hapus Token</button>
+      </div>
+      <p id="status-koneksi-admin" class="meta-item" style="margin-top: 0.6rem;">
+        Belum memuat data rekap. Klik "Muat Rekap Data" untuk mengambil data terbaru.
+      </p>
+    </section>
+
+    <section class="kartu">
+      <h2>Ringkasan Antrean Layanan</h2>
+      <div class="grid-ringkasan-admin">
+        <div class="kotak-angka">
+          <span>Total Surat Masuk</span>
+          <strong id="rekap-total-surat">0</strong>
+        </div>
+        <div class="kotak-angka">
+          <span>Menunggu Verifikasi</span>
+          <strong id="rekap-menunggu-surat">0</strong>
+        </div>
+        <div class="kotak-angka">
+          <span>Masukan Warga</span>
+          <strong id="rekap-total-masukan">0</strong>
+        </div>
+        <div class="kotak-angka">
+          <span>Pengajuan UMKM Baru</span>
+          <strong id="rekap-total-umkm">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="kartu">
+      <h2>Rekap Permohonan Surat (NIK Tersamarkan)</h2>
+      <div class="bungkus-tabel">
+        <table class="tabel-admin">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Tanggal</th>
+              <th>Nama Pemohon</th>
+              <th>NIK (Samaran)</th>
+              <th>Dusun</th>
+              <th>Jenis Surat</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-rekap-surat">
+            <tr>
+              <td colspan="7">Belum ada data rekap dimuat.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="kartu">
+      <h2>Moderasi Pendaftaran UMKM Warga</h2>
+      <p>
+        Periksa usaha baru yang diajukan warga. Untuk menampilkannya di etalase publik, ubah kolom
+        <code>tampil_publik</code> menjadi <code>YA</code> di Google Sheets.
+      </p>
+      <div class="bungkus-tabel">
+        <table class="tabel-admin">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Usaha</th>
+              <th>Kategori</th>
+              <th>Dusun</th>
+              <th>Pemilik / Kontak</th>
+              <th>Status Moderasi</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-rekap-umkm">
+            <tr>
+              <td colspan="6">Belum ada data pengajuan UMKM dimuat.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="kartu">
+      <h2>Daftar Masukan / Aspirasi Warga</h2>
+      <div class="bungkus-tabel">
+        <table class="tabel-admin">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Tanggal</th>
+              <th>Dusun</th>
+              <th>Topik</th>
+              <th>Isi Masukan</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-rekap-masukan">
+            <tr>
+              <td colspan="6">Belum ada data masukan warga dimuat.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

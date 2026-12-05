@@ -1,1 +1,114 @@
+.admin-header {
+  background-color: var(--biru-gelap, #083863);
+  color: #ffffff;
+  padding: 1.25rem 0;
+  border-bottom: 4px solid var(--aksen-emas, #d99b16);
+}
 
+.admin-header-isi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-aksi-atas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tombol-sekunder,
+.tombol-emas {
+  display: inline-block;
+  text-decoration: none;
+  padding: 0.55rem 0.9rem;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.tombol-sekunder {
+  background-color: #e2e8f0;
+  color: #0f172a;
+}
+
+.tombol-emas {
+  background-color: var(--aksen-emas, #d99b16);
+  color: #ffffff;
+}
+
+.peringatan-privasi {
+  border-left: 4px solid var(--aksen-emas, #d99b16);
+  background-color: #fffbeb;
+}
+
+.baris-token {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.baris-token input {
+  flex: 1 1 240px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 0.95rem;
+}
+
+.grid-ringkasan-admin {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.8rem;
+}
+
+.kotak-angka {
+  border: 1px solid var(--garis, #dbe3ec);
+  border-radius: 8px;
+  padding: 0.85rem;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.kotak-angka span {
+  font-size: 0.82rem;
+  color: var(--teks-redup, #475569);
+}
+
+.kotak-angka strong {
+  font-size: 1.45rem;
+  color: var(--biru-utama, #0b4f8a);
+}
+
+.bungkus-tabel {
+  margin-top: 0.75rem;
+  overflow-x: auto;
+}
+
+.tabel-admin {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tabel-admin th,
+.tabel-admin td {
+  border: 1px solid var(--garis, #dbe3ec);
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabel-admin th {
+  background-color: #f1f5f9;
+  color: var(--biru-gelap, #083863);
+  font-weight: 700;
+}

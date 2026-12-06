@@ -173,9 +173,12 @@
      throw new Error(hasil.pesan || "Gagal memuat data rekap admin.");
    }
 
-   const surat = hasil.permohonan_surat || [];
-   const umkm = hasil.pendaftaran_umkm || [];
-   const masukan = hasil.masukan_warga || [];
+   const surat =
+    hasil.permohonan_surat || hasil.surat || hasil.data_surat || [];
+  const umkm =
+    hasil.pendaftaran_umkm || hasil.umkm || hasil.data_umkm || [];
+  const masukan =
+    hasil.masukan_warga || hasil.masukan || hasil.data_masukan || [];
 
    perbaruiRingkasan(surat, umkm, masukan);
    renderSurat(surat);

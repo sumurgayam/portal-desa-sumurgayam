@@ -14,7 +14,7 @@
     <div class="wadah admin-header-isi">
       <div>
         <h1 id="admin-judul">Panel Perangkat Desa</h1>
-        <p id="admin-subjudul">Kelola rekap permohonan surat, moderasi UMKM, masukan warga &amp; tautan spreadsheet.</p>
+        <p id="admin-subjudul">Kelola SOTK, berita &amp; pamflet, transparansi anggaran, rekap surat, serta moderasi UMKM &amp; masukan warga.</p>
       </div>
       <div class="admin-aksi-atas">
         <a href="index.html" class="tombol-sekunder">Lihat Halaman Warga</a>
@@ -25,32 +25,69 @@
     </div>
   </header>
 
-  <main class="wadah">
-    <section class="kartu peringatan-privasi">
-      <h2>Catatan Keamanan &amp; Privasi Data Warga</h2>
-      <p>
-        Data permohonan surat dan masukan warga bersifat internal pelayanan desa. Jangan membagikan tautan edit
-        Google Sheets ke publik, dan selalu gunakan akun perangkat desa yang berwenang saat membuka lembar kerja.
-      </p>
-    </section>
+  <nav aria-label="Menu panel perangkat desa">
+    <div class="nav-list">
+      <a href="#akses-token">Token &amp; Panduan</a>
+      <a href="#ringkasan-admin">Ringkasan Antrean</a>
+      <a href="#rekap-surat">Permohonan Surat</a>
+      <a href="#moderasi-umkm">Moderasi UMKM (ACC)</a>
+      <a href="#moderasi-masukan">Masukan Warga (ACC)</a>
+      <a href="#kelola-sotk">Kelola SOTK</a>
+      <a href="#kelola-berita">Kelola Berita</a>
+      <a href="#kelola-transparansi">Kelola Transparansi</a>
+    </div>
+  </nav>
 
-    <section class="kartu">
-      <h2>Kunci Akses / Token Operator (Opsional)</h2>
+  <main class="wadah">
+    <!-- 1. Kunci Akses Operator, Keamanan & Panduan Perangkat Desa -->
+    <section id="akses-token" class="kartu">
+      <h2>Kunci Akses Operator &amp; Panduan Perangkat Desa</h2>
       <p>
-        Jika diaktifkan pada Google Apps Script, masukkan token/kode akses operator di bawah ini agar panel dapat
-        mengambil rekap data internal dari server. Jika belum memakai token di Apps Script, cukup klik <strong>Muat Rekap Data</strong>.
+        Masukkan token operator (<code>ADMIN_TOKEN</code> dari Script Properties Google Apps Script) untuk memuat rekap, melakukan ACC/Tolak moderasi, dan memperbarui data publik desa.
       </p>
       <div class="baris-token">
-        <input type="password" id="input-token-admin" placeholder="Masukkan kode akses operator (jika dipakai)" autocomplete="off" />
+        <input type="password" id="input-token-admin" placeholder="Masukkan token operator desa" autocomplete="off" />
         <button type="button" id="tombol-muat-admin" class="tombol-utama">Muat Rekap Data</button>
         <button type="button" id="tombol-bersihkan-token" class="tombol-sekunder">Hapus Token</button>
       </div>
       <p id="status-koneksi-admin" class="meta-item" style="margin-top: 0.6rem;">
-        Belum memuat data rekap. Klik "Muat Rekap Data" untuk mengambil data terbaru.
+        Belum memuat data rekap. Masukkan token operator lalu klik "Muat Rekap Data".
       </p>
+
+      <div class="daftar-panduan-admin" style="margin-top: 1rem;">
+        <article class="kartu-panduan">
+          <h3>1. Permohonan Surat</h3>
+          <p>
+            Pantau antrean surat masuk (NIK tersamarkan), hubungi pemohon melalui HP/Gmail, dan perbarui status di Google Sheets.
+          </p>
+        </article>
+        <article class="kartu-panduan">
+          <h3>2. Moderasi UMKM &amp; Masukan</h3>
+          <p>
+            Periksa foto/pamflet dan kontak HP/Gmail warga. Klik <strong>ACC</strong> untuk menyetujui (UMKM otomatis tayang ke halaman warga) atau <strong>Tolak</strong>.
+          </p>
+        </article>
+        <article class="kartu-panduan">
+          <h3>3. Kelola SOTK &amp; Berita</h3>
+          <p>
+            Tambahkan aparatur (foto, nama, jabatan) ke tab <strong>sotk</strong> dan terbitkan informasi/pamflet ke tab <strong>berita_pengumuman</strong>.
+          </p>
+        </article>
+        <article class="kartu-panduan">
+          <h3>4. Transparansi Anggaran</h3>
+          <p>
+            Input program, pagu, realisasi, serta foto/pamflet kegiatan ke tab <strong>transparansi_anggaran</strong> agar tampil di portal warga.
+          </p>
+        </article>
+      </div>
+
+      <div class="catatan-keamanan-admin">
+        <strong>Keamanan &amp; Privasi Warga:</strong> Jangan membagikan tautan edit Google Sheets atau token operator ke publik. NIK warga disamarkan di tampilan layar dan token tidak disimpan di penyimpanan lokal browser.
+      </div>
     </section>
 
-    <section class="kartu">
+    <!-- 2. Ringkasan Antrean Layanan -->
+    <section id="ringkasan-admin" class="kartu">
       <h2>Ringkasan Antrean Layanan</h2>
       <div class="grid-ringkasan-admin">
         <div class="kotak-angka">
@@ -72,7 +109,8 @@
       </div>
     </section>
 
-    <section class="kartu">
+    <!-- 3. Rekap Permohonan Surat -->
+    <section id="rekap-surat" class="kartu">
       <h2>Rekap Permohonan Surat (NIK Tersamarkan)</h2>
       <div class="bungkus-tabel">
         <table class="tabel-admin">
@@ -84,23 +122,24 @@
               <th>NIK (Samaran)</th>
               <th>Dusun</th>
               <th>Jenis Surat</th>
+              <th>Kontak (HP / Gmail)</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody id="tabel-rekap-surat">
             <tr>
-              <td colspan="7">Belum ada data rekap dimuat.</td>
+              <td colspan="8">Belum ada data rekap dimuat.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="kartu">
+    <!-- 4. Moderasi Pendaftaran UMKM Warga (ACC / Tolak) -->
+    <section id="moderasi-umkm" class="kartu">
       <h2>Moderasi Pendaftaran UMKM Warga</h2>
       <p>
-        Periksa usaha baru yang diajukan warga. Untuk menampilkannya di etalase publik, ubah kolom
-        <code>tampil_publik</code> menjadi <code>YA</code> di Google Sheets.
+        Periksa pengajuan UMKM beserta foto/pamflet dan kontak HP/Gmail warga. Klik <strong>ACC</strong> untuk menampilkan ke etalase UMKM halaman warga, atau <strong>Tolak</strong> bila belum memenuhi syarat.
       </p>
       <div class="bungkus-tabel">
         <table class="tabel-admin">
@@ -108,46 +147,97 @@
             <tr>
               <th>Kode</th>
               <th>Nama Usaha</th>
-              <th>Kategori</th>
-              <th>Dusun</th>
-              <th>Pemilik / Kontak</th>
-              <th>Status Moderasi</th>
+              <th>Kategori &amp; Dusun</th>
+              <th>Pemilik &amp; Kontak</th>
+              <th>Foto / Pamflet</th>
+              <th>Status</th>
+              <th>Keputusan</th>
             </tr>
           </thead>
           <tbody id="tabel-rekap-umkm">
             <tr>
-              <td colspan="6">Belum ada data pengajuan UMKM dimuat.</td>
+              <td colspan="7">Belum ada data pengajuan UMKM dimuat.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <section class="kartu">
-      <h2>Daftar Masukan / Aspirasi Warga</h2>
+    <!-- 5. Moderasi Masukan / Aspirasi Warga (ACC / Tolak) -->
+    <section id="moderasi-masukan" class="kartu">
+      <h2>Daftar &amp; Moderasi Masukan Warga</h2>
+      <p>
+        Tinjau masukan warga beserta kontak HP/Gmail dan foto pendukung (jika dilampirkan).
+      </p>
       <div class="bungkus-tabel">
         <table class="tabel-admin">
           <thead>
             <tr>
               <th>Kode</th>
               <th>Tanggal</th>
-              <th>Dusun</th>
-              <th>Topik</th>
-              <th>Isi Masukan</th>
+              <th>Nama &amp; Dusun</th>
+              <th>Kontak (HP / Gmail)</th>
+              <th>Topik &amp; Isi Masukan</th>
+              <th>Foto</th>
               <th>Status</th>
+              <th>Keputusan</th>
             </tr>
           </thead>
           <tbody id="tabel-rekap-masukan">
             <tr>
-              <td colspan="6">Belum ada data masukan warga dimuat.</td>
+              <td colspan="8">Belum ada data masukan warga dimuat.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
-  </main>
 
-  <script src="js/config.js"></script>
-  <script src="js/admin.js"></script>
-</body>
-</html>
+    <!-- 6. Kelola Struktur Organisasi & Tata Kerja (SOTK) -->
+    <section id="kelola-sotk" class="kartu">
+      <h2>Kelola Struktur Organisasi &amp; Tata Kerja (SOTK)</h2>
+      <p>
+        Tambahkan atau perbarui data aparatur desa (foto, nama, jabatan, dan urutan tampil) agar langsung terlihat oleh warga di halaman depan.
+      </p>
+      <form id="form-admin-sotk" class="form-surat">
+        <div class="grup-input">
+          <label for="admin-sotk-nama">Nama Lengkap Aparatur / Pejabat</label>
+          <input type="text" id="admin-sotk-nama" placeholder="Contoh: H. Ahmad Sudirman" required />
+        </div>
+        <div class="grup-input">
+          <label for="admin-sotk-jabatan">Jabatan</label>
+          <input type="text" id="admin-sotk-jabatan" placeholder="Contoh: Kepala Desa / Kasi Pelayanan" required />
+        </div>
+        <div class="grup-input">
+          <label for="admin-sotk-urutan">Urutan Tampil (Angka)</label>
+          <input type="number" id="admin-sotk-urutan" min="1" value="1" required />
+        </div>
+        <div class="grup-input">
+          <label for="admin-sotk-foto">Foto Aparatur (Maks. 2 MB)</label>
+          <input type="file" id="admin-sotk-foto" accept="image/*" required />
+        </div>
+        <button type="submit" id="btn-simpan-sotk" class="tombol-utama">Simpan Data SOTK</button>
+      </form>
+      <div id="hasil-admin-sotk" class="kotak-konfirmasi" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- 7. Kelola Berita & Pengumuman Terbaru -->
+    <section id="kelola-berita" class="kartu">
+      <h2>Kelola Berita &amp; Pengumuman Terbaru</h2>
+      <p>
+        Terbitkan berita kegiatan desa atau pamflet pengumuman resmi ke halaman warga.
+      </p>
+      <form id="form-admin-berita" class="form-surat">
+        <div class="grup-input">
+          <label for="admin-berita-judul">Judul Berita / Pengumuman</label>
+          <input type="text" id="admin-berita-judul" placeholder="Contoh: Jadwal Pelayanan Posbindu Balai Dusun Padeg" required />
+        </div>
+        <div class="grup-input">
+          <label for="admin-berita-kategori">Kategori</label>
+          <select id="admin-berita-kategori" required>
+            <option value="Pengumuman">Pengumuman</option>
+            <option value="Berita">Berita</option>
+            <option value="Agenda Desa">Agenda Desa</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="admin-

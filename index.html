@@ -23,13 +23,12 @@
 
   <nav aria-label="Menu utama desa">
     <div class="nav-list">
-      <a href="#informasi">Informasi Desa</a>
+      <a href="#informasi">Profil &amp; Sejarah</a>
+      <a href="#sotk">SOTK</a>
       <a href="#berita">Berita &amp; Pengumuman</a>
       <a href="#layanan">Layanan Warga</a>
       <a href="#potensi">Potensi &amp; UMKM</a>
       <a href="#transparansi">Transparansi</a>
-      <a href="#pengelola">Panel Pengelola</a>
-      <a href="#sotk">SOTK</a>
       <a href="#aspirasi-umkm">Masukan &amp; Daftar UMKM</a>
     </div>
   </nav>
@@ -37,10 +36,11 @@
   <main>
     <section id="wadah-statistik" class="grid-statistik" aria-label="Ringkasan informasi desa"></section>
 
+    <!-- Profil, Wilayah & Sejarah Desa -->
     <section id="informasi" class="kartu">
       <h2>Profil &amp; Wilayah Desa</h2>
       <p>
-        Pusat informasi profil desa, berita kegiatan, serta data wilayah administratif warga.
+        Pusat informasi profil desa, sejarah desa, kegiatan pemerintahan, serta data wilayah administratif warga.
       </p>
 
       <div id="wadah-banner-utama" class="wadah-banner-utama">
@@ -49,21 +49,39 @@
       </div>
 
       <div id="wadah-dusun" class="daftar-dusun"></div>
+
+      <article id="sejarah-desa" style="margin-top: 1.25rem;">
+        <h3 id="judul-sejarah-desa">Sejarah Desa Sumurgayam</h3>
+        <p id="ringkasan-sejarah-desa"></p>
+        <div id="daftar-tonggak-sejarah" class="grid-sejarah"></div>
+      </article>
     </section>
 
+    <!-- SOTK: Tampilan Baca Saja (Foto, Nama & Jabatan) -->
+    <section id="sotk" class="kartu">
+      <h2>Struktur Organisasi &amp; Tata Kerja (SOTK)</h2>
+      <p>
+        Susunan aparatur pemerintahan dan pejabat pelayanan Desa Sumurgayam.
+      </p>
+      <p id="status-sotk" class="meta-item" style="margin-top: 0.4rem;">Memuat data SOTK...</p>
+      <div id="wadah-sotk" class="grid-sotk"></div>
+    </section>
+
+    <!-- Berita & Pengumuman: Tampilan Baca Saja (dengan Foto / Pamflet) -->
     <section id="berita" class="kartu">
       <h2>Berita &amp; Pengumuman Terbaru</h2>
       <p>
         Informasi kegiatan pemerintahan desa, jadwal pelayanan warga, dan pengumuman resmi.
       </p>
       <p id="status-berita" class="meta-item" style="margin-top: 0.4rem;">Memuat berita &amp; pengumuman...</p>
-      <div id="wadah-berita" class="daftar-berita"></div>
+      <div id="wadah-berita" class="daftar-berita daftar-kartu-media"></div>
     </section>
 
+    <!-- Layanan Administrasi Warga -->
     <section id="layanan" class="kartu">
       <h2>Layanan Administrasi Warga</h2>
       <p>
-        Ajukan permohonan surat keterangan desa secara daring. Isi data dengan benar sesuai KTP/KK.
+        Ajukan permohonan surat keterangan desa secara daring. Isi data sesuai KTP/KK dan cantumkan minimal <strong>No. HP/WhatsApp</strong> atau <strong>Gmail</strong> aktif.
       </p>
 
       <form id="form-permohonan-surat" class="form-surat">
@@ -109,8 +127,13 @@
         </div>
 
         <div class="grup-input">
-          <label for="input-wa">Nomor WhatsApp Aktif</label>
-          <input type="tel" id="input-wa" name="whatsapp" placeholder="Contoh: 081234567890" required />
+          <label for="input-wa">Nomor HP / WhatsApp Aktif</label>
+          <input type="tel" id="input-wa" name="whatsapp" placeholder="Contoh: 081234567890" />
+        </div>
+
+        <div class="grup-input">
+          <label for="input-email-surat">Alamat Gmail / Email Aktif</label>
+          <input type="email" id="input-email-surat" name="email" placeholder="Contoh: warga@gmail.com" />
         </div>
 
         <div class="grup-input">
@@ -124,22 +147,25 @@
       <div id="hasil-permohonan" class="kotak-konfirmasi" role="status" aria-live="polite"></div>
     </section>
 
+    <!-- Potensi Desa & UMKM: Etalase Publik (yang sudah di-ACC) -->
     <section id="potensi" class="kartu">
       <h2>Potensi Desa &amp; UMKM</h2>
       <p>
-        Etalase produk unggulan warga, pelaku UMKM lokal, pertanian, dan kegiatan ekonomi desa.
+        Etalase produk unggulan warga, pelaku UMKM lokal, pertanian, dan kegiatan ekonomi desa yang telah diverifikasi.
       </p>
       <p id="status-potensi" class="meta-item" style="margin-top: 0.4rem;">Memuat data potensi &amp; UMKM...</p>
-      <div id="wadah-potensi" class="grid-potensi"></div>
+      <div id="wadah-potensi" class="grid-potensi daftar-kartu-media"></div>
     </section>
 
+    <!-- Transparansi Anggaran & Kegiatan: Tampilan Baca Saja (Foto/Pamflet & Tabel) -->
     <section id="transparansi" class="kartu">
-      <h2>Transparansi Anggaran &amp; Pembangunan</h2>
+      <h2>Transparansi Anggaran &amp; Kegiatan</h2>
       <p>
-        Ringkasan informasi pengelolaan anggaran dan program pembangunan desa yang mudah dibaca.
+        Ringkasan informasi pengelolaan anggaran, pamflet publikasi, dan program pembangunan desa.
       </p>
       <p id="status-anggaran" class="meta-item" style="margin-top: 0.4rem;">Memuat data transparansi anggaran...</p>
-      <div class="wadah-tabel">
+      <div id="wadah-transparansi" class="daftar-kartu-media"></div>
+      <div class="wadah-tabel" style="margin-top: 1rem;">
         <table class="tabel-anggaran">
           <thead>
             <tr>
@@ -155,69 +181,11 @@
       </div>
     </section>
 
-    <section id="pengelola" class="kartu">
-      <h2>Akses &amp; Panduan Perangkat Desa</h2>
-      <p>
-        Pengelolaan data portal dilakukan melalui Google Sheets resmi desa agar mudah diperbarui oleh petugas berwenang tanpa pengaturan teknis yang rumit.
-      </p>
-
-      <div class="daftar-panduan-admin">
-        <article class="kartu-panduan">
-          <h3>1. Permohonan Surat</h3>
-          <p>
-            Cek baris baru di tab <strong>permohonan_surat</strong>, perbarui kolom <strong>status</strong> menjadi <em>Diproses</em> atau <em>Selesai</em>, lalu hubungi pemohon.
-          </p>
-        </article>
-
-        <article class="kartu-panduan">
-          <h3>2. Berita &amp; Pengumuman</h3>
-          <p>
-            Tambahkan baris di tab <strong>berita_pengumuman</strong> dan isi <strong>status_terbit</strong> dengan <em>Terbit</em> agar tampil di halaman depan.
-          </p>
-        </article>
-
-        <article class="kartu-panduan">
-          <h3>3. Potensi &amp; UMKM</h3>
-          <p>
-            Catat usaha warga di tab <strong>potensi_umkm</strong> dan setel <strong>tampil_publik</strong> menjadi <em>YA</em> untuk menampilkannya.
-          </p>
-        </article>
-
-        <article class="kartu-panduan">
-          <h3>4. Transparansi Anggaran</h3>
-          <p>
-            Isi <strong>pagu_anggaran</strong> dan <strong>realisasi</strong> dengan angka murni di tab <strong>transparansi_anggaran</strong> agar format Rupiah tampil otomatis.
-          </p>
-        </article>
-      </div>
-
-      <div class="catatan-keamanan-admin">
-        <strong>Keamanan Data Warga:</strong> Jangan membagikan tautan edit Spreadsheet ke publik. NIK warga tidak disimpan di penyimpanan lokal browser dan disamarkan pada tampilan publik.
-      </div>
-
-      <div class="aksi-admin">
-        <a id="tautan-spreadsheet-admin" href="#" target="_blank" rel="noopener noreferrer" class="tombol-sekunder" style="display: none;">
-          Buka Database Google Sheets
-        </a>
-        <span id="status-koneksi-admin" class="meta-item">
-          Status koneksi backend diperiksa dari js/config.js.
-        </span>
-      </div>
-    </section>
-
-    <section id="sotk" class="kartu">
-      <h2>Struktur Organisasi &amp; Tata Kerja (SOTK)</h2>
-      <p>
-        Susunan aparatur pemerintahan dan pembagian bidang pelayanan Desa Sumurgayam.
-      </p>
-      <p id="status-sotk" class="meta-item" style="margin-top: 0.4rem;">Memuat data SOTK...</p>
-      <div id="wadah-sotk" class="grid-sotk"></div>
-    </section>
-
+    <!-- Masukan Warga & Pendaftaran UMKM (1 Bagian Tunggal dengan Unggah Foto/Pamflet + No. HP/Gmail Wajib) -->
     <section id="aspirasi-umkm" class="kartu">
       <h2>Masukan Warga &amp; Pendaftaran UMKM</h2>
       <p>
-        Sampaikan saran pembangunan/pelayanan desa atau daftarkan usaha warga untuk diverifikasi perangkat desa sebelum tayang.
+        Sampaikan saran atau daftarkan usaha warga untuk diverifikasi (ACC) perangkat desa sebelum tayang. Wajib mengisi minimal salah satu dari <strong>No. HP</strong> atau <strong>Gmail</strong> aktif.
       </p>
 
       <div class="baris-pilihan-form" role="tablist" aria-label="Pilih formulir warga">
@@ -228,14 +196,22 @@
       <!-- Form Masukan Warga -->
       <form id="form-masukan-warga" class="form-surat">
         <div class="grup-input">
-          <label for="masukan-nama">Nama (Opsional / Inisial)</label>
-          <input type="text" id="masukan-nama" placeholder="Contoh: Warga Dusun Padeg" />
+          <label for="masukan-nama">Nama Warga</label>
+          <input type="text" id="masukan-nama" placeholder="Contoh: Warga Dusun Padeg" required />
         </div>
         <div class="grup-input">
           <label for="masukan-dusun">Wilayah Dusun</label>
           <select id="masukan-dusun" required>
             <option value="">-- Pilih Dusun --</option>
           </select>
+        </div>
+        <div class="grup-input">
+          <label for="masukan-hp">No. HP / WhatsApp Aktif</label>
+          <input type="tel" id="masukan-hp" placeholder="Contoh: 081234567890" />
+        </div>
+        <div class="grup-input">
+          <label for="masukan-email">Alamat Gmail / Email Aktif</label>
+          <input type="email" id="masukan-email" placeholder="Contoh: warga@gmail.com" />
         </div>
         <div class="grup-input">
           <label for="masukan-topik">Topik Masukan</label>
@@ -248,10 +224,14 @@
           </select>
         </div>
         <div class="grup-input">
+          <label for="masukan-foto">Foto Pendukung Masukan (Opsional, Maks. 2 MB)</label>
+          <input type="file" id="masukan-foto" accept="image/*" />
+        </div>
+        <div class="grup-input">
           <label for="masukan-isi">Isi Masukan / Saran</label>
           <textarea id="masukan-isi" rows="3" placeholder="Tuliskan masukan Anda secara jelas dan sopan" required></textarea>
         </div>
-        <button type="submit" id="tombol-kirim-masukan" class="tombol-utama">Kirim Masukan</button>
+        <button type="submit" id="tombol-kirim-masukan" class="tombol-utama">Kirim Masukan Warga</button>
       </form>
 
       <!-- Form Pendaftaran UMKM Warga -->
@@ -277,8 +257,20 @@
           </select>
         </div>
         <div class="grup-input">
-          <label for="umkm-pemilik">Nama Pemilik / Kontak Singkat</label>
-          <input type="text" id="umkm-pemilik" placeholder="Contoh: Ibu Siti (0812...)" required />
+          <label for="umkm-pemilik">Nama Pemilik Usaha</label>
+          <input type="text" id="umkm-pemilik" placeholder="Contoh: Ibu Siti" required />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-hp">No. HP / WhatsApp Aktif</label>
+          <input type="tel" id="umkm-hp" placeholder="Contoh: 081234567890" />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-email">Alamat Gmail / Email Aktif</label>
+          <input type="email" id="umkm-email" placeholder="Contoh: warga@gmail.com" />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-pamflet">Foto Produk atau Pamflet Usaha (Maks. 2 MB)</label>
+          <input type="file" id="umkm-pamflet" accept="image/*" required />
         </div>
         <div class="grup-input">
           <label for="umkm-deskripsi">Deskripsi Singkat Usaha</label>
@@ -291,126 +283,11 @@
     </section>
   </main>
 
-        <!-- Panel Sejarah Desa di Halaman Depan -->
-    <section id="sejarah-desa" class="kartu">
-      <h2 id="judul-sejarah-desa">Sejarah Desa Sumurgayam</h2>
-      <p id="ringkasan-sejarah-desa"></p>
-      <div id="daftar-tonggak-sejarah" class="grid-sejarah"></div>
-    </section>
-
-    <!-- SOTK: Foto, Nama & Jabatan -->
-    <section id="sotk" class="kartu">
-      <h2>Struktur Organisasi &amp; Tata Kerja (SOTK)</h2>
-      <p>Aparatur pemerintahan Desa Sumurgayam beserta foto, nama, dan jabatan.</p>
-      <div id="wadah-sotk" class="grid-sotk"></div>
-    </section>
-
-    <!-- Berita & Pengumuman (dengan Foto / Pamflet) -->
-    <section id="berita" class="kartu">
-      <h2>Berita &amp; Pengumuman Terbaru</h2>
-      <div id="wadah-berita" class="daftar-kartu-media"></div>
-    </section>
-
-    <!-- Transparansi Anggaran (dengan Foto / Pamflet) -->
-    <section id="transparansi" class="kartu">
-      <h2>Transparansi Anggaran &amp; Kegiatan</h2>
-      <div id="wadah-transparansi" class="daftar-kartu-media"></div>
-    </section>
-
-    <!-- Form Pendaftaran UMKM & Masukan Warga (dengan Foto/Pamflet + No. HP / Gmail Wajib) -->
-    <section id="aspirasi-umkm" class="kartu">
-      <h2>Pendaftaran UMKM &amp; Masukan Warga</h2>
-      <p>Wajib mencantumkan <strong>No. HP</strong> atau <strong>Gmail</strong> aktif agar perangkat desa dapat menghubungi Anda.</p>
-
-      <form id="form-daftar-umkm" class="form-surat">
-        <div class="grup-input">
-          <label for="umkm-nama-usaha">Nama Usaha</label>
-          <input type="text" id="umkm-nama-usaha" required />
-        </div>
-        <div class="grup-input">
-          <label for="umkm-dusun">Dusun</label>
-          <select id="umkm-dusun" required>
-            <option value="">-- Pilih Dusun --</option>
-          </select>
-        </div>
-        <div class="grup-input">
-          <label for="umkm-hp">No. HP / WhatsApp</label>
-          <input type="tel" id="umkm-hp" placeholder="Contoh: 081234567890" />
-        </div>
-        <div class="grup-input">
-          <label for="umkm-email">Alamat Gmail / Email</label>
-          <input type="email" id="umkm-email" placeholder="Contoh: warga@gmail.com" />
-        </div>
-        <div class="grup-input">
-          <label for="umkm-pamflet">Foto Produk atau Pamflet Usaha (Maks. 2 MB)</label>
-          <input type="file" id="umkm-pamflet" accept="image/*" required />
-        </div>
-        <div class="grup-input">
-          <label for="umkm-deskripsi">Keterangan Usaha</label>
-          <textarea id="umkm-deskripsi" rows="2" required></textarea>
-        </div>
-        <button type="submit" class="tombol-utama">Kirim Pendaftaran UMKM</button>
-      </form>
-
-      <form id="form-masukan-warga" class="form-surat" style="margin-top: 1.5rem;">
-        <div class="grup-input">
-          <label for="masukan-nama">Nama Warga</label>
-          <input type="text" id="masukan-nama" required />
-        </div>
-        <div class="grup-input">
-          <label for="masukan-dusun">Dusun</label>
-          <select id="masukan-dusun" required>
-            <option value="">-- Pilih Dusun --</option>
-          </select>
-        </div>
-        <div class="grup-input">
-          <label for="masukan-hp">No. HP / WhatsApp</label>
-          <input type="tel" id="masukan-hp" placeholder="Contoh: 081234567890" />
-        </div>
-        <div class="grup-input">
-          <label for="masukan-email">Alamat Gmail / Email</label>
-          <input type="email" id="masukan-email" placeholder="Contoh: warga@gmail.com" />
-        </div>
-        <div class="grup-input">
-          <label for="masukan-foto">Foto Pendukung Masukan (Maks. 2 MB)</label>
-          <input type="file" id="masukan-foto" accept="image/*" />
-        </div>
-        <div class="grup-input">
-          <label for="masukan-isi">Isi Masukan</label>
-          <textarea id="masukan-isi" rows="3" required></textarea>
-        </div>
-        <button type="submit" class="tombol-utama">Kirim Masukan Warga</button>
-      </form>
-
-      <div id="hasil-aspirasi-umkm" class="kotak-konfirmasi" role="status" aria-live="polite"></div>
-    </section>        
-
   <footer id="teks-footer">
     Portal Desa Sumurgayam
   </footer>
 
   <script src="js/config.js"></script>
   <script src="js/app.js"></script>
-  <script>
-    (function perbaruiInfoPengelola() {
-      if (typeof DESA_CONFIG === "undefined") return;
-      const backend = DESA_CONFIG.endpointBackend || {};
-      const sheetId = String(backend.googleSheetId || "").trim();
-      const urlScript = String(backend.googleAppsScriptUrl || "").trim();
-      const tautanSheet = document.getElementById("tautan-spreadsheet-admin");
-      const statusAdmin = document.getElementById("status-koneksi-admin");
-
-      if (tautanSheet && sheetId) {
-        tautanSheet.href = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/edit`;
-        tautanSheet.style.display = "inline-block";
-      }
-
-      if (statusAdmin) {
-        statusAdmin.textContent = urlScript
-          ? "Backend Google Apps Script sudah terhubung di js/config.js."
-          : "URL Google Apps Script belum diisi di js/config.js (halaman memakai data contoh lokal).";
-      }
-    })();
-  </script>
 </body>
 </html>

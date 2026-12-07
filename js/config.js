@@ -93,6 +93,45 @@ const DESA_CONFIG = {
   }
 };
 
+  // Tambahkan di dalam objek DESA_CONFIG:
+  maksUkuranFotoMb: 2,
+  sejarahDesa: {
+    judul: "Sejarah Singkat Desa Sumurgayam",
+    ringkasan:
+      "Desa Sumurgayam di Kecamatan Paciran, Kabupaten Lamongan tumbuh dari kehidupan masyarakat agraris dan pesisir yang rukun serta gotong royong di wilayah Dusun Sumurgayam, Dusun Padeg, dan Dusun Sumuran.",
+    tonggak: [
+      {
+        periode: "Awal Berdiri & Asal-Usul",
+        catatan: "Pembentukan pemukiman warga dan penguatan nilai kerukunan (ayem) antar-dusun."
+      },
+      {
+        periode: "Penguatan Pemerintahan & Layanan",
+        catatan: "Penataan administrasi kependudukan, pemberdayaan ekonomi warga, dan pembangunan fasilitas dusun."
+      },
+      {
+        periode: "Layanan Digital Desa",
+        catatan: "Penghadiran portal informasi publik, transparansi kegiatan, dan antrean layanan warga yang lebih mudah diakses."
+      }
+    ]
+  },
+  sotk: [
+    {
+      foto: "assets/sotk-kades.jpg",
+      nama: "Nama Kepala Desa",
+      jabatan: "Kepala Desa"
+    },
+    {
+      foto: "assets/sotk-sekdes.jpg",
+      nama: "Nama Sekretaris Desa",
+      jabatan: "Sekretaris Desa"
+    },
+    {
+      foto: "assets/sotk-kasi-pelayanan.jpg",
+      nama: "Nama Kasi Pelayanan",
+      jabatan: "Kasi Pelayanan"
+    }
+  ],
+
 /**
  * Fungsi bantu menyamarkan NIK untuk tampilan publik
  * Contoh input 16 digit -> menampilkan 4 digit awal dan 4 digit akhir saja

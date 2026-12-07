@@ -323,9 +323,145 @@
     }
   }
 
-  // Event klik tombol ACC / Tolak pada tabel UMKM dan Masukan Warga
   document.addEventListener("click", async function (e) {
     const btn = e.target.closest("[data-moderasi]");
     if (!btn) return;
     const tipe = btn.getAttribute("data-moderasi");
-    const kode = btn.getAttribute
+    const kode = btn.getAttribute("data-kode");
+    const keputusan = btn.getAttribute("data-keputusan");
+    const token = elToken ? elToken.value.trim() : "";
+
+    if (!token) {
+      if (elStatus) elStatus.textContent = "Masukkan token operator terlebih dahulu sebelum ACC/Tolak.";
+      return;
+    }
+
+    btn.disabled = true;
+    if (elStatus) elStatus.textContent = `Memproses ${keputusan} untuk ${kode}...`;
+
+    try {
+      const respon = await fetch(urlAppsScript, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          aksi: tipe === "umkm" ? "moderasi_umkm" : "moderasi_masukan",
+          token: token,
+          kode_layanan: kode,
+          keputusan: keputusan
+        })
+      });
+      const hasil = await respon.json();
+      if (!respon.ok || !hasil.sukses) {
+        throw new Error(hasil.pesan || "Gagal memperbarui status moderasi.");
+      }
+      if (elStatus) elStatus.textContent = hasil.pesan || "Moderasi berhasil disimpan.";
+      await muatRekapAdmin();
+    } catch (err) {
+      if (elStatus) elStatus.textContent = `Kendala moderasi: ${err.message}`;
+      btn.disabled = false;
+    }
+  });
+
+  const formAdminSotk = document.getElementById("form-admin-sotk");
+  if (formAdminSotk) {
+    formAdminSotk.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const kotakHasil = document.getElementById("hasil-admin-sotk");
+      try {
+        const fotoObj = await bacaFileKeDataUrl(document.getElementById("admin-sotk-foto"));
+        const sukses = await kirimAksiAdmin(
+          {
+            aksi: "simpan_sotk",
+            nama: document.getElementById("admin-sotk-nama").value.trim(),
+            jabatan: document.getElementById("admin-sotk-jabatan").value.trim(),
+            urutan: Number(document.getElementById("admin-sotk-urutan").value) || 1,
+            foto_pamflet: fotoObj,
+            aktif: "YA"
+          },
+          kotakHasil,
+          document.getElementById("btn-simpan-sotk"),
+          "Simpan Data SOTK"
+        );
+        if (sukses) formAdminSotk.reset();
+      } catch (errFile) {
+        if (kotakHasil) {
+          kotakHasil.style.display = "block";
+          kotakHasil.innerHTML = `<h3>Lampiran Foto Tidak Valid</h3><p>${escapeHtml(errFile.message)}</p>`;
+        }
+      }
+    });
+  }
+
+  const formAdminBerita = document.getElementById("form-admin-berita");
+  if (formAdminBerita) {
+    formAdminBerita.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const kotakHasil = document.getElementById("hasil-admin-berita");
+      try {
+        const fotoObj = await bacaFileKeDataUrl(document.getElementById("admin-berita-pamflet"));
+        const sukses = await kirimAksiAdmin(
+          {
+            aksi: "simpan_berita",
+            judul: document.getElementById("admin-berita-judul").value.trim(),
+            kategori: document.getElementById("admin-berita-kategori").value,
+            tanggal: document.getElementById("admin-berita-tanggal").value,
+            status_terbit: document.getElementById("admin-berita-status").value,
+            ringkasan: document.getElementById("admin-berita-ringkasan").value.trim(),
+            foto_pamflet: fotoObj
+          },
+          kotakHasil,
+          document.getElementById("btn-simpan-berita"),
+          "Simpan Berita / Pengumuman"
+        );
+        if (sukses) formAdminBerita.reset();
+      } catch (errFile) {
+        if (kotakHasil) {
+          kotakHasil.style.display = "block";
+          kotakHasil.innerHTML = `<h3>Lampiran Pamflet Tidak Valid</h3><p>${escapeHtml(errFile.message)}</p>`;
+        }
+      }
+    });
+  }
+
+  const formAdminTransparansi = document.getElementById("form-admin-transparansi");
+  if (formAdminTransparansi) {
+    formAdminTransparansi.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const kotakHasil = document.getElementById("hasil-admin-transparansi");
+      try {
+        const fotoObj = await bacaFileKeDataUrl(document.getElementById("admin-anggaran-pamflet"));
+        const sukses = await kirimAksiAdmin(
+          {
+            aksi: "simpan_transparansi",
+            uraian_program: document.getElementById("admin-anggaran-program").value.trim(),
+            sumber_dana: document.getElementById("admin-anggaran-sumber").value,
+            pagu_anggaran: Number(document.getElementById("admin-anggaran-pagu").value) || 0,
+            realisasi: Number(document.getElementById("admin-anggaran-realisasi").value) || 0,
+            status_proyek: document.getElementById("admin-anggaran-status").value,
+            foto_pamflet: fotoObj
+          },
+          kotakHasil,
+          document.getElementById("btn-simpan-transparansi"),
+          "Simpan Transparansi Anggaran"
+        );
+        if (sukses) formAdminTransparansi.reset();
+      } catch (errFile) {
+        if (kotakHasil) {
+          kotakHasil.style.display = "block";
+          kotakHasil.innerHTML = `<h3>Lampiran Pamflet Tidak Valid</h3><p>${escapeHtml(errFile.message)}</p>`;
+        }
+      }
+    });
+  }
+
+  if (btnMuat) {
+    btnMuat.addEventListener("click", muatRekapAdmin);
+  }
+
+  if (btnHapusToken && elToken) {
+    btnHapusToken.addEventListener("click", function () {
+      elToken.value = "";
+      if (elStatus) elStatus.textContent = "Kolom token dibersihkan.";
+    });
+  }
+})();

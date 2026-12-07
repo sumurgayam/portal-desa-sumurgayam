@@ -534,6 +534,102 @@
     });
   }
 
+    function kontakValid(hp, email) {
+  const hpBersih = String(hp || "").replace(/\D/g, "");
+  const emailBersih = String(email || "").trim();
+  const emailCocok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih);
+  const hpCocok = hpBersih.length >= 9;
+  return hpCocok || emailCocok;
+}
+
+function bacaFileKeDataUrl(fileInput, maksMb) {
+  const batasMb = maksMb || 2;
+  return new Promise((resolve, reject) => {
+    const file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+      resolve(null);
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      reject(new Error("Berkas harus berupa gambar/foto/pamflet."));
+      return;
+    }
+    if (file.size > batasMb * 1024 * 1024) {
+      reject(new Error(`Ukuran gambar maksimal ${batasMb} MB.`));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const hasil = String(reader.result || "");
+      const base64 = hasil.includes(",") ? hasil.split(",")[1] : "";
+      resolve({
+        nama_file: file.name,
+        tipe_mime: file.type,
+        base64: base64,
+        preview_url: hasil
+      });
+    };
+    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderSejarahDesa(sejarah) {
+  if (!sejarah) return;
+  const elJudul = document.getElementById("judul-sejarah-desa");
+  const elRingkasan = document.getElementById("ringkasan-sejarah-desa");
+  const elTonggak = document.getElementById("daftar-tonggak-sejarah");
+  if (elJudul && sejarah.judul) elJudul.textContent = sejarah.judul;
+  if (elRingkasan && sejarah.ringkasan) elRingkasan.textContent = sejarah.ringkasan;
+  if (elTonggak && Array.isArray(sejarah.tonggak)) {
+    elTonggak.innerHTML = sejarah.tonggak
+      .map(
+        (t) => `
+        <article class="item-sejarah">
+          <strong>${t.periode || ""}</strong>
+          <p>${t.catatan || ""}</p>
+        </article>
+      `
+      )
+      .join("");
+  }
+}
+
+function renderSotkLengkap(daftar) {
+  const wadah = document.getElementById("wadah-sotk");
+  if (!wadah || !Array.isArray(daftar)) return;
+  wadah.innerHTML = daftar
+    .map(
+      (orang) => `
+      <article class="kartu-sotk">
+        <img src="${orang.foto || "assets/icon-192.png"}" alt="Foto ${orang.nama || "Aparatur"}" class="foto-sotk" />
+        <h3 class="nama-sotk">${orang.nama || "-"}</h3>
+        <p class="jabatan-sotk">${orang.jabatan || "-"}</p>
+      </article>
+    `
+    )
+    .join("");
+}
+
+function renderKartuDenganGambar(idWadah, daftar, ambilJudul, ambilSub, ambilGambar) {
+  const wadah = document.getElementById(idWadah);
+  if (!wadah || !Array.isArray(daftar)) return;
+  wadah.innerHTML = daftar
+    .map((item) => {
+      const urlGambar = ambilGambar(item) || "assets/banner-desa.jpg";
+      return `
+        <article class="kartu-media">
+          <img src="${urlGambar}" alt="${ambilJudul(item)}" class="gambar-pamflet" />
+          <div class="isi-kartu-media">
+            <h3>${ambilJudul(item)}</h3>
+            <p>${ambilSub(item)}</p>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
   ambilDataPublikSheet("transparansi_anggaran", contohAnggaran).then((res) => {
     renderAnggaran(res.data);
     if (statusAnggaran) {

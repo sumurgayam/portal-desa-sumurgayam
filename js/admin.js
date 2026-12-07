@@ -1,12 +1,18 @@
 (function () {
   const cfg = window.DESA_CONFIG || {};
-  const identitas = cfg.identitasDesa || {};
+  const identitas = cfg.identitas || cfg.identitasDesa || {};
   const endpoint = cfg.endpointBackend || {};
-  const urlAppsScript = (endpoint.googleAppsScriptUrl || "https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec").trim();
-  const sheetId = (endpoint.googleSheetId || "1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak").trim();
+  const urlAppsScript = (
+    endpoint.googleAppsScriptUrl ||
+    "https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec"
+  ).trim();
+  const sheetId = (
+    endpoint.googleSheetId ||
+    "1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak"
+  ).trim();
+  const maksUkuranFotoMb = Number(cfg.maksUkuranFotoMb) || 2;
 
   const elJudul = document.getElementById("admin-judul");
-  const elSubjudul = document.getElementById("admin-subjudul");
   const elLinkSheet = document.getElementById("tautan-spreadsheet-admin");
   const elToken = document.getElementById("input-token-admin");
   const btnMuat = document.getElementById("tombol-muat-admin");
@@ -22,7 +28,7 @@
   const tbodyUmkm = document.getElementById("tabel-rekap-umkm");
   const tbodyMasukan = document.getElementById("tabel-rekap-masukan");
 
-  const namaDesa = identitas.namaDesa || "Desa Sumurgayam";
+  const namaDesa = identitas.namaResmi || identitas.namaDesa || "Desa Sumurgayam";
   if (elJudul) elJudul.textContent = `Panel Perangkat Desa — ${namaDesa}`;
   document.title = `Panel Perangkat Desa — ${namaDesa}`;
 
@@ -45,10 +51,58 @@
     return bersih.slice(0, 4) + "*".repeat(bersih.length - 8) + bersih.slice(-4);
   }
 
+  function formatKontak(item) {
+    const bagian = [];
+    const hp = String(item.no_hp || item.whatsapp || "").trim();
+    const email = String(item.email || "").trim();
+    const pemilik = String(item.pemilik_kontak || "").trim();
+    if (pemilik) bagian.push(pemilik);
+    if (hp) bagian.push(`HP: ${hp}`);
+    if (email) bagian.push(`Email: ${email}`);
+    return bagian.length ? bagian.join(" | ") : "-";
+  }
+
+  function renderTautanFoto(urlFoto, label) {
+    const url = String(urlFoto || "").trim();
+    if (!url) return "-";
+    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label || "Lihat Gambar")}</a>`;
+  }
+
+  function bacaFileKeDataUrl(fileInput, maksMb) {
+    const batasMb = maksMb || maksUkuranFotoMb;
+    return new Promise((resolve, reject) => {
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        resolve(null);
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        reject(new Error("Berkas harus berupa gambar/foto/pamflet."));
+        return;
+      }
+      if (file.size > batasMb * 1024 * 1024) {
+        reject(new Error(`Ukuran gambar maksimal ${batasMb} MB.`));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const hasil = String(reader.result || "");
+        const base64 = hasil.includes(",") ? hasil.split(",")[1] : "";
+        resolve({
+          nama_file: file.name,
+          tipe_mime: file.type,
+          base64: base64
+        });
+      };
+      reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+      reader.readAsDataURL(file);
+    });
+  }
+
   function renderSurat(daftar) {
     if (!tbodySurat) return;
     if (!Array.isArray(daftar) || !daftar.length) {
-      tbodySurat.innerHTML = '<tr><td colspan="7">Belum ada data permohonan surat.</td></tr>';
+      tbodySurat.innerHTML = '<tr><td colspan="8">Belum ada data permohonan surat.</td></tr>';
       return;
     }
 
@@ -65,6 +119,7 @@
             <td>${escapeHtml(nikTampil)}</td>
             <td>${escapeHtml(item.dusun || "-")}</td>
             <td>${escapeHtml(item.jenis_surat || "-")}</td>
+            <td>${escapeHtml(formatKontak(item))}</td>
             <td>${escapeHtml(item.status || "Menunggu Verifikasi")}</td>
           </tr>
         `;
@@ -75,7 +130,7 @@
   function renderUmkm(daftar) {
     if (!tbodyUmkm) return;
     if (!Array.isArray(daftar) || !daftar.length) {
-      tbodyUmkm.innerHTML = '<tr><td colspan="6">Belum ada pengajuan UMKM warga.</td></tr>';
+      tbodyUmkm.innerHTML = '<tr><td colspan="7">Belum ada pengajuan UMKM warga.</td></tr>';
       return;
     }
 
@@ -83,15 +138,24 @@
       .slice()
       .reverse()
       .map((item) => {
-        const statusTampil = item.status_verifikasi || (item.tampil_publik === "YA" ? "Tayang" : "Menunggu Moderasi");
+        const kode = String(item.kode_layanan || "").trim();
+        const statusTampil =
+          item.status_verifikasi || (item.tampil_publik === "YA" ? "Disetujui (ACC)" : "Menunggu ACC");
+        const tombolAksi = kode
+          ? `
+            <button type="button" class="tombol-utama" style="padding:0.35rem 0.6rem;font-size:0.8rem;" data-moderasi="umkm" data-kode="${escapeHtml(kode)}" data-keputusan="ACC">ACC</button>
+            <button type="button" class="tombol-sekunder" style="padding:0.35rem 0.6rem;font-size:0.8rem;" data-moderasi="umkm" data-kode="${escapeHtml(kode)}" data-keputusan="TOLAK">Tolak</button>
+          `
+          : "-";
         return `
           <tr>
-            <td>${escapeHtml(item.kode_layanan || "-")}</td>
-            <td>${escapeHtml(item.nama_usaha || "-")}</td>
-            <td>${escapeHtml(item.kategori || "-")}</td>
-            <td>${escapeHtml(item.dusun || "-")}</td>
-            <td>${escapeHtml(item.pemilik_kontak || "-")}</td>
+            <td>${escapeHtml(kode || "-")}</td>
+            <td><strong>${escapeHtml(item.nama_usaha || "-")}</strong><br><small>${escapeHtml(item.deskripsi || "")}</small></td>
+            <td>${escapeHtml(item.kategori || "-")} • ${escapeHtml(item.dusun || "-")}</td>
+            <td>${escapeHtml(formatKontak(item))}</td>
+            <td>${renderTautanFoto(item.foto_pamflet || item.url_pamflet, "Foto/Pamflet")}</td>
             <td>${escapeHtml(statusTampil)}</td>
+            <td>${tombolAksi}</td>
           </tr>
         `;
       })
@@ -101,77 +165,34 @@
   function renderMasukan(daftar) {
     if (!tbodyMasukan) return;
     if (!Array.isArray(daftar) || !daftar.length) {
-      tbodyMasukan.innerHTML = '<tr><td colspan="6">Belum ada masukan warga.</td></tr>';
+      tbodyMasukan.innerHTML = '<tr><td colspan="8">Belum ada masukan warga.</td></tr>';
       return;
     }
-
-  async function prosesModerasi(aksi, kodeLayanan, keputusan) {
-  const token = elToken ? elToken.value.trim() : "";
-  if (!token) {
-    if (elStatus) elStatus.textContent = "Masukkan token operator terlebih dahulu.";
-    return;
-  }
-  if (!urlAppsScript) return;
-
-  if (elStatus) elStatus.textContent = `Memproses ${keputusan} untuk ${kodeLayanan}...`;
-  const respon = await fetch(urlAppsScript, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      aksi: aksi,
-      token: token,
-      kode_layanan: kodeLayanan,
-      keputusan: keputusan
-    })
-  });
-  const hasil = await respon.json();
-  if (!respon.ok || !hasil.sukses) {
-    throw new Error(hasil.pesan || "Gagal memperbarui moderasi.");
-  }
-  if (elStatus) elStatus.textContent = hasil.pesan || "Moderasi berhasil disimpan.";
-  await muatRekapAdmin();
-}  
-
-   async function prosesModerasi(aksi, kodeLayanan, keputusan) {
-  const token = elToken ? elToken.value.trim() : "";
-  if (!token) {
-    if (elStatus) elStatus.textContent = "Masukkan token operator terlebih dahulu.";
-    return;
-  }
-  if (!urlAppsScript) return;
-
-  if (elStatus) elStatus.textContent = `Memproses ${keputusan} untuk ${kodeLayanan}...`;
-  const respon = await fetch(urlAppsScript, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      aksi: aksi,
-      token: token,
-      kode_layanan: kodeLayanan,
-      keputusan: keputusan
-    })
-  });
-  const hasil = await respon.json();
-  if (!respon.ok || !hasil.sukses) {
-    throw new Error(hasil.pesan || "Gagal memperbarui moderasi.");
-  }
-  if (elStatus) elStatus.textContent = hasil.pesan || "Moderasi berhasil disimpan.";
-  await muatRekapAdmin();
-} 
 
     tbodyMasukan.innerHTML = daftar
       .slice()
       .reverse()
-      .map((item) => `
-        <tr>
-          <td>${escapeHtml(item.kode_layanan || "-")}</td>
-          <td>${escapeHtml(item.waktu_kirim || "-")}</td>
-          <td>${escapeHtml(item.dusun || "-")}</td>
-          <td>${escapeHtml(item.topik || "-")}</td>
-          <td>${escapeHtml(item.isi_masukan || "-")}</td>
-          <td>${escapeHtml(item.status || "Menunggu Verifikasi")}</td>
-        </tr>
-      `)
+      .map((item) => {
+        const kode = String(item.kode_layanan || "").trim();
+        const tombolAksi = kode
+          ? `
+            <button type="button" class="tombol-utama" style="padding:0.35rem 0.6rem;font-size:0.8rem;" data-moderasi="masukan" data-kode="${escapeHtml(kode)}" data-keputusan="ACC">ACC</button>
+            <button type="button" class="tombol-sekunder" style="padding:0.35rem 0.6rem;font-size:0.8rem;" data-moderasi="masukan" data-kode="${escapeHtml(kode)}" data-keputusan="TOLAK">Tolak</button>
+          `
+          : "-";
+        return `
+          <tr>
+            <td>${escapeHtml(kode || "-")}</td>
+            <td>${escapeHtml(item.waktu_kirim || "-")}</td>
+            <td>${escapeHtml(item.nama_warga || "Warga")} (${escapeHtml(item.dusun || "-")})</td>
+            <td>${escapeHtml(formatKontak(item))}</td>
+            <td><strong>${escapeHtml(item.topik || "-")}</strong>: ${escapeHtml(item.isi_masukan || "-")}</td>
+            <td>${renderTautanFoto(item.foto_pamflet || item.url_foto, "Lihat Foto")}</td>
+            <td>${escapeHtml(item.status || "Menunggu Moderasi")}</td>
+            <td>${tombolAksi}</td>
+          </tr>
+        `;
+      })
       .join("");
   }
 
@@ -218,55 +239,93 @@
     if (elStatus) elStatus.textContent = "Mengambil data rekap dari Google Apps Script...";
 
     try {
-      const paramToken = token ? `&token=${encodeURIComponent(token)}` : "";
+      const paramToken = `&token=${encodeURIComponent(token)}`;
       const url = `${urlAppsScript}?aksi=rekap_admin${paramToken}`;
       const respon = await fetch(url);
       const hasil = await respon.json();
 
-   if (!respon.ok || !hasil.sukses) {
-     throw new Error(hasil.pesan || "Gagal memuat data rekap admin.");
-   }
+      if (!respon.ok || !hasil.sukses) {
+        throw new Error(hasil.pesan || "Gagal memuat data rekap admin.");
+      }
 
-   const surat =
-    hasil.permohonan_surat || hasil.surat || hasil.data_surat || [];
-  const umkm =
-    hasil.pendaftaran_umkm || hasil.umkm || hasil.data_umkm || [];
-  const masukan =
-    hasil.masukan_warga || hasil.masukan || hasil.data_masukan || [];
+      const surat = hasil.permohonan_surat || hasil.surat || hasil.data_surat || [];
+      const umkm = hasil.pendaftaran_umkm || hasil.umkm || hasil.data_umkm || [];
+      const masukan = hasil.masukan_warga || hasil.masukan || hasil.data_masukan || [];
 
-   perbaruiRingkasan(surat, umkm, masukan);
-   renderSurat(surat);
-   renderUmkm(umkm);
-   renderMasukan(masukan);
+      perbaruiRingkasan(surat, umkm, masukan);
+      renderSurat(surat);
+      renderUmkm(umkm);
+      renderMasukan(masukan);
 
-   if (elStatus) {
-     elStatus.textContent = "Data rekap berhasil diperbarui dari Google Apps Script.";
-   }
- } 
-    catch (err) {
-   perbaruiRingkasan([], [], []);
-   renderSurat([]);
-   renderUmkm([]);
-   renderMasukan([]);
-   if (elStatus) {
-     elStatus.textContent = `Kendala memuat rekap: ${err.message}`;
-   }
- } finally {
-   if (btnMuat) {
-     btnMuat.disabled = false;
-     btnMuat.textContent = "Muat Rekap Data";
-   }
- }
- }
-
-  if (btnMuat) {
-    btnMuat.addEventListener("click", muatRekapAdmin);
+      if (elStatus) {
+        elStatus.textContent = "Data rekap berhasil diperbarui dari Google Apps Script.";
+      }
+    } catch (err) {
+      perbaruiRingkasan([], [], []);
+      renderSurat([]);
+      renderUmkm([]);
+      renderMasukan([]);
+      if (elStatus) {
+        elStatus.textContent = `Kendala memuat rekap: ${err.message}`;
+      }
+    } finally {
+      if (btnMuat) {
+        btnMuat.disabled = false;
+        btnMuat.textContent = "Muat Rekap Data";
+      }
+    }
   }
 
-  if (btnHapusToken && elToken) {
-    btnHapusToken.addEventListener("click", function () {
-      elToken.value = "";
-      if (elStatus) elStatus.textContent = "Kolom token dibersihkan.";
-    });
+  async function kirimAksiAdmin(payload, elKotakHasil, tombol, teksAsliTombol) {
+    const token = elToken ? elToken.value.trim() : "";
+    if (!token) {
+      if (elKotakHasil) {
+        elKotakHasil.style.display = "block";
+        elKotakHasil.innerHTML =
+          "<h3>Token Operator Kosong</h3><p>Masukkan token operator di bagian paling atas panel sebelum menyimpan data.</p>";
+      }
+      return false;
+    }
+
+    if (elKotakHasil) {
+      elKotakHasil.style.display = "block";
+      elKotakHasil.innerHTML = "<p>Menyimpan data ke server desa...</p>";
+    }
+    if (tombol) {
+      tombol.disabled = true;
+      tombol.textContent = "Menyimpan...";
+    }
+
+    try {
+      const respon = await fetch(urlAppsScript, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ token: token }, payload))
+      });
+      const hasil = await respon.json();
+      if (!respon.ok || !hasil.sukses) {
+        throw new Error(hasil.pesan || "Server menolak permintaan admin.");
+      }
+      if (elKotakHasil) {
+        elKotakHasil.innerHTML = `<h3>Berhasil Disimpan</h3><p>${escapeHtml(hasil.pesan || "Data berhasil diperbarui.")}</p>`;
+      }
+      return true;
+    } catch (err) {
+      if (elKotakHasil) {
+        elKotakHasil.innerHTML = `<h3>Gagal Menyimpan</h3><p>${escapeHtml(err.message)}</p>`;
+      }
+      return false;
+    } finally {
+      if (tombol) {
+        tombol.disabled = false;
+        tombol.textContent = teksAsliTombol;
+      }
+    }
   }
-})();
+
+  // Event klik tombol ACC / Tolak pada tabel UMKM dan Masukan Warga
+  document.addEventListener("click", async function (e) {
+    const btn = e.target.closest("[data-moderasi]");
+    if (!btn) return;
+    const tipe = btn.getAttribute("data-moderasi");
+    const kode = btn.getAttribute

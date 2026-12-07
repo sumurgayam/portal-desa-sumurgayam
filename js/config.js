@@ -87,7 +87,7 @@ const DESA_CONFIG = {
     maskingKarakterTengah: "*"
   },
   // Tambahkan di dalam objek DESA_CONFIG:
-  maksUkuranFotoMb: 2,
+  maksUkuranFotoMb: "2",
   sejarahDesa: {
     judul: "Sejarah Singkat Desa Sumurgayam",
     ringkasan:

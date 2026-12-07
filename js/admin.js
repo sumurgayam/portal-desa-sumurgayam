@@ -105,6 +105,60 @@
       return;
     }
 
+  async function prosesModerasi(aksi, kodeLayanan, keputusan) {
+  const token = elToken ? elToken.value.trim() : "";
+  if (!token) {
+    if (elStatus) elStatus.textContent = "Masukkan token operator terlebih dahulu.";
+    return;
+  }
+  if (!urlAppsScript) return;
+
+  if (elStatus) elStatus.textContent = `Memproses ${keputusan} untuk ${kodeLayanan}...`;
+  const respon = await fetch(urlAppsScript, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      aksi: aksi,
+      token: token,
+      kode_layanan: kodeLayanan,
+      keputusan: keputusan
+    })
+  });
+  const hasil = await respon.json();
+  if (!respon.ok || !hasil.sukses) {
+    throw new Error(hasil.pesan || "Gagal memperbarui moderasi.");
+  }
+  if (elStatus) elStatus.textContent = hasil.pesan || "Moderasi berhasil disimpan.";
+  await muatRekapAdmin();
+}  
+
+   async function prosesModerasi(aksi, kodeLayanan, keputusan) {
+  const token = elToken ? elToken.value.trim() : "";
+  if (!token) {
+    if (elStatus) elStatus.textContent = "Masukkan token operator terlebih dahulu.";
+    return;
+  }
+  if (!urlAppsScript) return;
+
+  if (elStatus) elStatus.textContent = `Memproses ${keputusan} untuk ${kodeLayanan}...`;
+  const respon = await fetch(urlAppsScript, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      aksi: aksi,
+      token: token,
+      kode_layanan: kodeLayanan,
+      keputusan: keputusan
+    })
+  });
+  const hasil = await respon.json();
+  if (!respon.ok || !hasil.sukses) {
+    throw new Error(hasil.pesan || "Gagal memperbarui moderasi.");
+  }
+  if (elStatus) elStatus.textContent = hasil.pesan || "Moderasi berhasil disimpan.";
+  await muatRekapAdmin();
+} 
+
     tbodyMasukan.innerHTML = daftar
       .slice()
       .reverse()

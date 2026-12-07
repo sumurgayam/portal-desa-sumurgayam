@@ -91,7 +91,7 @@ const DESA_CONFIG = {
     googleAppsScriptUrl: "https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec",
     googleSheetId: "1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak"
   }
-};
+},
 
   // Tambahkan di dalam objek DESA_CONFIG:
   maksUkuranFotoMb: 2,

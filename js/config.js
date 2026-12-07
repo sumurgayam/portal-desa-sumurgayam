@@ -86,13 +86,6 @@ const DESA_CONFIG = {
     samarkanNikDiPublik: true,
     maskingKarakterTengah: "*"
   },
-  endpointBackend: {
-    // Isi URL Web App Google Apps Script saat backend siap dihubungkan
-    googleAppsScriptUrl: "https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec",
-    googleSheetId: "1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak"
-  }
-},
-
   // Tambahkan di dalam objek DESA_CONFIG:
   maksUkuranFotoMb: 2,
   sejarahDesa: {
@@ -131,8 +124,13 @@ const DESA_CONFIG = {
       jabatan: "Kasi Pelayanan"
     }
   ],
-
-/**
+  endpointBackend: {
+    // Isi URL Web App Google Apps Script saat backend siap dihubungkan
+    googleAppsScriptUrl: "https://script.google.com/macros/s/AKfycbyjZmGgyfS0kvv5VpQ8PpppF2e5YDgIgbkhCubiVixaE_BvHHmxfjbQawt1GKLg45I/exec",
+    googleSheetId: "1unCQMDFC5f9Pa15z4X_kfM3sQ6TjrVKeJCfipRu9hak"
+  }
+};
+ /**
  * Fungsi bantu menyamarkan NIK untuk tampilan publik
  * Contoh input 16 digit -> menampilkan 4 digit awal dan 4 digit akhir saja
  */

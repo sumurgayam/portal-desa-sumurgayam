@@ -291,6 +291,100 @@
     </section>
   </main>
 
+        <!-- Panel Sejarah Desa di Halaman Depan -->
+    <section id="sejarah-desa" class="kartu">
+      <h2 id="judul-sejarah-desa">Sejarah Desa Sumurgayam</h2>
+      <p id="ringkasan-sejarah-desa"></p>
+      <div id="daftar-tonggak-sejarah" class="grid-sejarah"></div>
+    </section>
+
+    <!-- SOTK: Foto, Nama & Jabatan -->
+    <section id="sotk" class="kartu">
+      <h2>Struktur Organisasi &amp; Tata Kerja (SOTK)</h2>
+      <p>Aparatur pemerintahan Desa Sumurgayam beserta foto, nama, dan jabatan.</p>
+      <div id="wadah-sotk" class="grid-sotk"></div>
+    </section>
+
+    <!-- Berita & Pengumuman (dengan Foto / Pamflet) -->
+    <section id="berita" class="kartu">
+      <h2>Berita &amp; Pengumuman Terbaru</h2>
+      <div id="wadah-berita" class="daftar-kartu-media"></div>
+    </section>
+
+    <!-- Transparansi Anggaran (dengan Foto / Pamflet) -->
+    <section id="transparansi" class="kartu">
+      <h2>Transparansi Anggaran &amp; Kegiatan</h2>
+      <div id="wadah-transparansi" class="daftar-kartu-media"></div>
+    </section>
+
+    <!-- Form Pendaftaran UMKM & Masukan Warga (dengan Foto/Pamflet + No. HP / Gmail Wajib) -->
+    <section id="aspirasi-umkm" class="kartu">
+      <h2>Pendaftaran UMKM &amp; Masukan Warga</h2>
+      <p>Wajib mencantumkan <strong>No. HP</strong> atau <strong>Gmail</strong> aktif agar perangkat desa dapat menghubungi Anda.</p>
+
+      <form id="form-daftar-umkm" class="form-surat">
+        <div class="grup-input">
+          <label for="umkm-nama-usaha">Nama Usaha</label>
+          <input type="text" id="umkm-nama-usaha" required />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-dusun">Dusun</label>
+          <select id="umkm-dusun" required>
+            <option value="">-- Pilih Dusun --</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="umkm-hp">No. HP / WhatsApp</label>
+          <input type="tel" id="umkm-hp" placeholder="Contoh: 081234567890" />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-email">Alamat Gmail / Email</label>
+          <input type="email" id="umkm-email" placeholder="Contoh: warga@gmail.com" />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-pamflet">Foto Produk atau Pamflet Usaha (Maks. 2 MB)</label>
+          <input type="file" id="umkm-pamflet" accept="image/*" required />
+        </div>
+        <div class="grup-input">
+          <label for="umkm-deskripsi">Keterangan Usaha</label>
+          <textarea id="umkm-deskripsi" rows="2" required></textarea>
+        </div>
+        <button type="submit" class="tombol-utama">Kirim Pendaftaran UMKM</button>
+      </form>
+
+      <form id="form-masukan-warga" class="form-surat" style="margin-top: 1.5rem;">
+        <div class="grup-input">
+          <label for="masukan-nama">Nama Warga</label>
+          <input type="text" id="masukan-nama" required />
+        </div>
+        <div class="grup-input">
+          <label for="masukan-dusun">Dusun</label>
+          <select id="masukan-dusun" required>
+            <option value="">-- Pilih Dusun --</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="masukan-hp">No. HP / WhatsApp</label>
+          <input type="tel" id="masukan-hp" placeholder="Contoh: 081234567890" />
+        </div>
+        <div class="grup-input">
+          <label for="masukan-email">Alamat Gmail / Email</label>
+          <input type="email" id="masukan-email" placeholder="Contoh: warga@gmail.com" />
+        </div>
+        <div class="grup-input">
+          <label for="masukan-foto">Foto Pendukung Masukan (Maks. 2 MB)</label>
+          <input type="file" id="masukan-foto" accept="image/*" />
+        </div>
+        <div class="grup-input">
+          <label for="masukan-isi">Isi Masukan</label>
+          <textarea id="masukan-isi" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="tombol-utama">Kirim Masukan Warga</button>
+      </form>
+
+      <div id="hasil-aspirasi-umkm" class="kotak-konfirmasi" role="status" aria-live="polite"></div>
+    </section>        
+
   <footer id="teks-footer">
     Portal Desa Sumurgayam
   </footer>

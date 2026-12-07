@@ -535,3 +535,69 @@ footer {
   background-color: var(--biru-utama);
   color: #ffffff;
 }
+
+.grid-sejarah {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.item-sejarah {
+  border: 1px solid var(--garis);
+  border-left: 4px solid var(--aksen-emas);
+  border-radius: 8px;
+  padding: 0.75rem;
+  background-color: #f8fafc;
+}
+
+.grid-sotk {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+
+.kartu-sotk {
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  padding: 0.85rem;
+  text-align: center;
+  background-color: #ffffff;
+}
+
+.foto-sotk {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 0 auto 0.6rem;
+  display: block;
+  border: 2px solid var(--biru-utama);
+}
+
+.daftar-kartu-media {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+}
+
+.kartu-media {
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.gambar-pamflet {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  display: block;
+  background-color: #f1f5f9;
+}
+
+.isi-kartu-media {
+  padding: 0.8rem;
+}

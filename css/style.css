@@ -153,6 +153,11 @@ main {
   border-bottom: 2px solid var(--aksen-emas-lembut);
 }
 
+.kartu h3 {
+  font-size: 1rem;
+  color: var(--teks);
+}
+
 .kartu p {
   color: var(--teks-redup);
   font-size: 0.95rem;
@@ -199,19 +204,103 @@ main {
   border-radius: 999px;
 }
 
-/* Tampilan Berita & Pengumuman */
-.daftar-berita {
-  margin-top: 0.9rem;
+/* Panel Sejarah Desa */
+.grid-sejarah {
+  margin-top: 0.8rem;
   display: grid;
-  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
 }
 
-.kartu-berita {
+.item-sejarah {
   border: 1px solid var(--garis);
   border-left: 4px solid var(--aksen-emas);
   border-radius: 8px;
+  padding: 0.75rem;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Grid SOTK (Foto, Nama, Jabatan) */
+.grid-sotk {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 0.9rem;
+}
+
+.kartu-sotk {
+  border: 1px solid var(--garis);
+  border-top: 3px solid var(--biru-utama);
+  border-radius: 10px;
   padding: 0.9rem;
+  text-align: center;
   background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.foto-sotk {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin-bottom: 0.35rem;
+  display: block;
+  border: 2px solid var(--biru-utama);
+  background-color: #f1f5f9;
+}
+
+.nama-sotk {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--biru-gelap);
+}
+
+.jabatan-sotk {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--aksen-emas);
+}
+
+/* Tampilan Berita, UMKM & Pamflet Media */
+.daftar-berita,
+.daftar-kartu-media {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.9rem;
+}
+
+.kartu-berita,
+.kartu-item,
+.kartu-media {
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+
+.kartu-berita {
+  border-left: 4px solid var(--aksen-emas);
+}
+
+.gambar-pamflet {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  display: block;
+  background-color: #f1f5f9;
+}
+
+.isi-kartu-media {
+  padding: 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -226,18 +315,25 @@ main {
   color: var(--teks-redup);
 }
 
-.lencana-berita {
+.lencana-berita,
+.lencana-kategori {
+  align-self: flex-start;
   background-color: var(--aksen-emas-lembut);
   color: #92400e;
   font-size: 0.76rem;
   font-weight: 700;
-  padding: 0.15rem 0.55rem;
+  padding: 0.16rem 0.55rem;
   border-radius: 999px;
 }
 
-.kartu-berita h3 {
-  font-size: 1rem;
-  color: var(--teks);
+.lencana-kategori {
+  background-color: #dbeafe;
+  color: var(--biru-utama);
+}
+
+.meta-item {
+  font-size: 0.82rem;
+  color: var(--teks-redup);
 }
 
 /* Gaya Formulir Layanan Warga */
@@ -269,6 +365,11 @@ main {
   font-size: 0.95rem;
   font-family: inherit;
   background-color: #ffffff;
+}
+
+.grup-input input[type="file"] {
+  padding: 0.45rem;
+  background-color: #f8fafc;
 }
 
 .grup-input input:focus,
@@ -326,44 +427,6 @@ main {
   color: var(--biru-utama);
 }
 
-/* Tampilan Potensi Desa & UMKM */
-.grid-potensi {
-  margin-top: 0.9rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0.85rem;
-}
-
-.kartu-item {
-  border: 1px solid var(--garis);
-  border-radius: 8px;
-  padding: 0.9rem;
-  background-color: #f8fafc;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.lencana-kategori {
-  align-self: flex-start;
-  background-color: #dbeafe;
-  color: var(--biru-utama);
-  font-size: 0.78rem;
-  font-weight: 700;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-}
-
-.kartu-item h3 {
-  font-size: 1rem;
-  color: var(--teks);
-}
-
-.meta-item {
-  font-size: 0.82rem;
-  color: var(--teks-redup);
-}
-
 /* Tampilan Transparansi Anggaran */
 .wadah-tabel {
   margin-top: 0.9rem;
@@ -406,49 +469,28 @@ main {
   color: var(--biru-gelap);
 }
 
-/* Bagian Akses & Panduan Perangkat Desa */
-.daftar-panduan-admin {
-  margin-top: 0.85rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.75rem;
-}
-
-.kartu-panduan {
-  border: 1px solid var(--garis);
-  border-radius: 8px;
-  padding: 0.85rem;
-  background-color: #f8fafc;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.kartu-panduan h3 {
-  font-size: 0.95rem;
-  color: var(--biru-utama);
-}
-
-.kartu-panduan p {
-  font-size: 0.86rem;
-}
-
-.catatan-keamanan-admin {
-  margin-top: 0.85rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 7px;
-  background-color: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #78350f;
-  font-size: 0.85rem;
-}
-
-.aksi-admin {
-  margin-top: 0.85rem;
+/* Tombol Pilih Form Masukan / UMKM */
+.baris-pilihan-form {
+  margin-top: 0.9rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
-  align-items: center;
+  gap: 0.5rem;
+}
+
+.tombol-tab {
+  background-color: #e2e8f0;
+  color: var(--teks);
+  border: none;
+  padding: 0.5rem 0.85rem;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-tab.aktif {
+  background-color: var(--biru-utama);
+  color: #ffffff;
 }
 
 .tombol-sekunder {
@@ -473,131 +515,4 @@ footer {
   color: var(--teks-redup);
   font-size: 0.85rem;
   padding: 1.5rem 1rem 2rem;
-}
-
-/* Grid SOTK */
-.grid-sotk {
-  margin-top: 0.9rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.8rem;
-}
-
-.kartu-sotk {
-  border: 1px solid var(--garis);
-  border-top: 3px solid var(--biru-utama);
-  border-radius: 8px;
-  padding: 0.85rem;
-  background-color: #f8fafc;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.jabatan-sotk {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--aksen-emas);
-  text-transform: uppercase;
-}
-
-.nama-sotk {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--biru-gelap);
-}
-
-.bidang-sotk {
-  font-size: 0.85rem;
-  color: var(--teks-redup);
-}
-
-/* Tombol Pilih Form Aspirasi / UMKM */
-.baris-pilihan-form {
-  margin-top: 0.9rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tombol-tab {
-  background-color: #e2e8f0;
-  color: var(--teks);
-  border: none;
-  padding: 0.5rem 0.85rem;
-  border-radius: 7px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tombol-tab.aktif {
-  background-color: var(--biru-utama);
-  color: #ffffff;
-}
-
-.grid-sejarah {
-  margin-top: 0.8rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.75rem;
-}
-
-.item-sejarah {
-  border: 1px solid var(--garis);
-  border-left: 4px solid var(--aksen-emas);
-  border-radius: 8px;
-  padding: 0.75rem;
-  background-color: #f8fafc;
-}
-
-.grid-sotk {
-  margin-top: 0.9rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 0.9rem;
-}
-
-.kartu-sotk {
-  border: 1px solid var(--garis);
-  border-radius: 10px;
-  padding: 0.85rem;
-  text-align: center;
-  background-color: #ffffff;
-}
-
-.foto-sotk {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border-radius: 50%;
-  margin: 0 auto 0.6rem;
-  display: block;
-  border: 2px solid var(--biru-utama);
-}
-
-.daftar-kartu-media {
-  margin-top: 0.9rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0.9rem;
-}
-
-.kartu-media {
-  border: 1px solid var(--garis);
-  border-radius: 10px;
-  overflow: hidden;
-  background-color: #ffffff;
-}
-
-.gambar-pamflet {
-  width: 100%;
-  height: 170px;
-  object-fit: cover;
-  display: block;
-  background-color: #f1f5f9;
-}
-
-.isi-kartu-media {
-  padding: 0.8rem;
 }

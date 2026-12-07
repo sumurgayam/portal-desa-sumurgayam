@@ -3,6 +3,7 @@
 
   const { identitas, wilayah, tampilan = {}, endpointBackend } = DESA_CONFIG;
   const urlAppsScript = ((endpointBackend && endpointBackend.googleAppsScriptUrl) || "").trim();
+  const maksUkuranFotoMb = Number(DESA_CONFIG.maksUkuranFotoMb) || 2;
 
   // Terapkan warna identitas jika diatur di config.js
   if (tampilan.warna) {
@@ -44,7 +45,7 @@
     });
   }
 
-  // Render banner / gambar utama jika file diatur di config.js
+  // Render banner / gambar utama jika diatur di config.js
   const wadahBanner = document.getElementById("wadah-banner-utama");
   const imgUtama = document.getElementById("gambar-utama-desa");
   const ketGambar = document.getElementById("keterangan-gambar-desa");
@@ -62,6 +63,7 @@
     });
   }
 
+  // Isi daftar dusun & dropdown dusun
   if (Array.isArray(wilayah.dusun)) {
     if (elDusun) elDusun.innerHTML = "";
     wilayah.dusun.forEach((namaDusun) => {
@@ -78,14 +80,7 @@
         selectDusun.appendChild(opsi);
       }
     });
-  }
 
-  if (elFooter) {
-    elFooter.textContent = `© ${identitas.tahunAnggaranAktif} ${identitas.namaResmi} — Layanan Informasi & Administrasi Desa`;
-  }
-
-  // Isi dropdown dusun untuk form masukan & pendaftaran UMKM
-  if (Array.isArray(wilayah.dusun)) {
     ["masukan-dusun", "umkm-dusun"].forEach((idSelect) => {
       const elSelect = document.getElementById(idSelect);
       if (!elSelect) return;
@@ -98,7 +93,96 @@
     });
   }
 
-  // Render bagian SOTK
+  if (elFooter) {
+    elFooter.textContent = `© ${identitas.tahunAnggaranAktif} ${identitas.namaResmi} — Layanan Informasi & Administrasi Desa`;
+  }
+
+  // Fungsi bantu validasi kontak wajib (No. HP atau Gmail), pembacaan file gambar, & ambil sheet publik
+  function kontakValid(hp, email) {
+    const hpBersih = String(hp || "").replace(/\D/g, "");
+    const emailBersih = String(email || "").trim();
+    const emailCocok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih);
+    const hpCocok = hpBersih.length >= 9;
+    return hpCocok || emailCocok;
+  }
+
+  function bacaFileKeDataUrl(fileInput, maksMb) {
+    const batasMb = maksMb || maksUkuranFotoMb;
+    return new Promise((resolve, reject) => {
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) {
+        resolve(null);
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        reject(new Error("Berkas harus berupa gambar/foto/pamflet."));
+        return;
+      }
+      if (file.size > batasMb * 1024 * 1024) {
+        reject(new Error(`Ukuran gambar maksimal ${batasMb} MB.`));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const hasil = String(reader.result || "");
+        const base64 = hasil.includes(",") ? hasil.split(",")[1] : "";
+        resolve({
+          nama_file: file.name,
+          tipe_mime: file.type,
+          base64: base64
+        });
+      };
+      reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function formatRupiah(angka) {
+    const nilai = Number(angka) || 0;
+    return "Rp " + nilai.toLocaleString("id-ID");
+  }
+
+  async function ambilDataPublikSheet(namaSheet, dataCadangan) {
+    if (!urlAppsScript) {
+      return { data: dataCadangan, sumber: "contoh_lokal" };
+    }
+    try {
+      const pemisah = urlAppsScript.indexOf("?") === -1 ? "?" : "&";
+      const respon = await fetch(`${urlAppsScript}${pemisah}sheet=${encodeURIComponent(namaSheet)}`);
+      const hasil = await respon.json();
+      if (!respon.ok || !hasil.sukses || !Array.isArray(hasil.data)) {
+        throw new Error(hasil.pesan || "Data sheet tidak valid");
+      }
+      return { data: hasil.data, sumber: "google_sheets" };
+    } catch (err) {
+      return { data: dataCadangan, sumber: "cadangan_gagal_muat", error: err.message };
+    }
+  }
+
+  // 1. Render Sejarah Desa di Halaman Depan
+  function renderSejarahDesa(sejarah) {
+    if (!sejarah) return;
+    const elJudulSejarah = document.getElementById("judul-sejarah-desa");
+    const elRingkasanSejarah = document.getElementById("ringkasan-sejarah-desa");
+    const elTonggakSejarah = document.getElementById("daftar-tonggak-sejarah");
+    if (elJudulSejarah && sejarah.judul) elJudulSejarah.textContent = sejarah.judul;
+    if (elRingkasanSejarah && sejarah.ringkasan) elRingkasanSejarah.textContent = sejarah.ringkasan;
+    if (elTonggakSejarah && Array.isArray(sejarah.tonggak)) {
+      elTonggakSejarah.innerHTML = sejarah.tonggak
+        .map(
+          (t) => `
+          <article class="item-sejarah">
+            <strong>${t.periode || ""}</strong>
+            <p>${t.catatan || ""}</p>
+          </article>
+        `
+        )
+        .join("");
+    }
+  }
+  renderSejarahDesa(DESA_CONFIG.sejarahDesa);
+
+  // 2. Render SOTK (Foto, Nama, Jabatan - Baca Saja)
   const wadahSotk = document.getElementById("wadah-sotk");
   const statusSotk = document.getElementById("status-sotk");
   const contohSotk = Array.isArray(DESA_CONFIG.sotk) ? DESA_CONFIG.sotk : [];
@@ -111,12 +195,13 @@
       return;
     }
     daftar.forEach((orang) => {
+      const urlFoto = String(orang.foto || orang.url_foto || "assets/icon-192.png").trim();
       const kartu = document.createElement("article");
       kartu.className = "kartu-sotk";
       kartu.innerHTML = `
-        <span class="jabatan-sotk">${orang.jabatan || "Aparatur Desa"}</span>
-        <strong class="nama-sotk">${orang.nama || "-"}</strong>
-        <span class="bidang-sotk">${orang.bidang || ""}</span>
+        <img src="${urlFoto}" alt="Foto ${orang.nama || "Aparatur Desa"}" class="foto-sotk" loading="lazy" />
+        <h3 class="nama-sotk">${orang.nama || "-"}</h3>
+        <p class="jabatan-sotk">${orang.jabatan || "Aparatur Desa"}</p>
       `;
       wadahSotk.appendChild(kartu);
     });
@@ -127,129 +212,62 @@
     if (statusSotk) {
       statusSotk.textContent =
         res.sumber === "google_sheets"
-          ? `Menampilkan ${res.data.length} data SOTK dari Google Sheets (tab sotk).`
+          ? `Menampilkan ${res.data.length} aparatur desa dari Google Sheets.`
           : "Menampilkan susunan SOTK awal dari konfigurasi portal.";
     }
   });
 
-  // Pergantian tab form Masukan Warga & Pendaftaran UMKM
-  const tabMasukan = document.getElementById("tab-form-masukan");
-  const tabUmkm = document.getElementById("tab-form-umkm");
-  const formMasukan = document.getElementById("form-masukan-warga");
-  const formUmkm = document.getElementById("form-daftar-umkm");
-  const kotakHasilWarga = document.getElementById("hasil-aspirasi-umkm");
+  // 3. Render Berita & Pengumuman (dengan Foto / Pamflet)
+  const wadahBerita = document.getElementById("wadah-berita");
+  const statusBerita = document.getElementById("status-berita");
 
-  if (tabMasukan && tabUmkm && formMasukan && formUmkm) {
-    tabMasukan.addEventListener("click", function () {
-      tabMasukan.classList.add("aktif");
-      tabUmkm.classList.remove("aktif");
-      formMasukan.style.display = "grid";
-      formUmkm.style.display = "none";
-      if (kotakHasilWarga) kotakHasilWarga.style.display = "none";
-    });
-
-    tabUmkm.addEventListener("click", function () {
-      tabUmkm.classList.add("aktif");
-      tabMasukan.classList.remove("aktif");
-      formUmkm.style.display = "grid";
-      formMasukan.style.display = "none";
-      if (kotakHasilWarga) kotakHasilWarga.style.display = "none";
-    });
-  }
-
-  async function kirimDataWarga(payload, tombol, judulSukses) {
-    if (!kotakHasilWarga) return;
-    kotakHasilWarga.style.display = "block";
-    kotakHasilWarga.innerHTML = "<p>Mengirim data ke sistem desa...</p>";
-    if (tombol) {
-      tombol.disabled = true;
-      tombol.textContent = "Mengirim...";
+  const contohBerita = [
+    {
+      tanggal: "2026-12-03",
+      kategori: "Pengumuman",
+      judul: "Pelayanan Administrasi Kependudukan & Surat Desa Sumurgayam",
+      ringkasan: "Warga dapat mengajukan permohonan surat keterangan secara daring melalui portal desa sebelum datang ke balai desa.",
+      foto_pamflet: "assets/banner-desa.jpg"
     }
+  ];
 
-    try {
-      if (!urlAppsScript) {
-        const kodeSimulasi = "WRG-" + Date.now().toString().slice(-5);
-        kotakHasilWarga.innerHTML = `
-          <h3>${judulSukses} (Simulasi Lokal)</h3>
-          <p><strong>Kode Referensi:</strong> ${kodeSimulasi}</p>
-          <p class="catatan-backend">
-            Isi googleAppsScriptUrl di js/config.js agar kiriman langsung masuk ke Google Sheets dengan status menunggu moderasi.
-          </p>
-        `;
-      } else {
-        const respon = await fetch(urlAppsScript, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const hasil = await respon.json();
-        if (!respon.ok || !hasil.sukses) {
-          throw new Error(hasil.pesan || "Gagal menyimpan data ke server.");
-        }
-        kotakHasilWarga.innerHTML = `
-          <h3>${judulSukses}</h3>
-          <p><strong>Kode Referensi:</strong> ${hasil.kode_layanan || "TERCATAT"}</p>
-          <p><strong>Status:</strong> ${hasil.status || "Menunggu Verifikasi"}</p>
-          <p class="catatan-backend">Terima kasih atas partisipasi warga Desa Sumurgayam.</p>
-        `;
-      }
-      return true;
-    } catch (err) {
-      kotakHasilWarga.innerHTML = `
-        <h3>Pengiriman Belum Berhasil</h3>
-        <p>${err.message}</p>
+  function renderBerita(daftar) {
+    if (!wadahBerita) return;
+    wadahBerita.innerHTML = "";
+    if (!daftar.length) {
+      wadahBerita.innerHTML = "<p>Belum ada berita atau pengumuman yang diterbitkan.</p>";
+      return;
+    }
+    daftar.forEach((item) => {
+      const urlGambar = String(item.foto_pamflet || item.url_pamflet || item.gambar || "").trim();
+      const artikel = document.createElement("article");
+      artikel.className = "kartu-berita kartu-media";
+      artikel.innerHTML = `
+        ${urlGambar ? `<img src="${urlGambar}" alt="${item.judul || "Pamflet Informasi"}" class="gambar-pamflet" loading="lazy" />` : ""}
+        <div class="isi-kartu-media">
+          <div class="meta-berita">
+            <span class="lencana-berita">${item.kategori || "Informasi"}</span>
+            <span>${item.tanggal || ""}</span>
+          </div>
+          <h3>${item.judul || "Judul Informasi Desa"}</h3>
+          <p>${item.ringkasan || ""}</p>
+        </div>
       `;
-      return false;
-    } finally {
-      if (tombol) {
-        tombol.disabled = false;
-        tombol.textContent =
-          payload.aksi === "simpan_masukan" ? "Kirim Masukan" : "Ajukan Pendaftaran UMKM";
-      }
+      wadahBerita.appendChild(artikel);
+    });
+  }
+
+  ambilDataPublikSheet("berita_pengumuman", contohBerita).then((res) => {
+    renderBerita(res.data);
+    if (statusBerita) {
+      statusBerita.textContent =
+        res.sumber === "google_sheets"
+          ? `Menampilkan ${res.data.length} informasi terbit dari Google Sheets.`
+          : "Menampilkan data contoh awal.";
     }
-  }
+  });
 
-  if (formMasukan) {
-    formMasukan.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const sukses = await kirimDataWarga(
-        {
-          aksi: "simpan_masukan",
-          nama_warga: document.getElementById("masukan-nama").value.trim() || "Warga",
-          dusun: document.getElementById("masukan-dusun").value,
-          topik: document.getElementById("masukan-topik").value,
-          isi_masukan: document.getElementById("masukan-isi").value.trim(),
-          status: "Menunggu Verifikasi"
-        },
-        document.getElementById("tombol-kirim-masukan"),
-        "Masukan Warga Berhasil Dikirim"
-      );
-      if (sukses) formMasukan.reset();
-    });
-  }
-
-  if (formUmkm) {
-    formUmkm.addEventListener("submit", async function (e) {
-      e.preventDefault();
-      const sukses = await kirimDataWarga(
-        {
-          aksi: "daftar_umkm",
-          nama_usaha: document.getElementById("umkm-nama-usaha").value.trim(),
-          kategori: document.getElementById("umkm-kategori").value,
-          dusun: document.getElementById("umkm-dusun").value,
-          pemilik_kontak: document.getElementById("umkm-pemilik").value.trim(),
-          deskripsi: document.getElementById("umkm-deskripsi").value.trim(),
-          tampil_publik: "TIDAK",
-          status_verifikasi: "Menunggu Moderasi"
-        },
-        document.getElementById("tombol-kirim-umkm"),
-        "Pendaftaran UMKM Berhasil Diajukan"
-      );
-      if (sukses) formUmkm.reset();
-    });
-  }
-
-  // 1. Privasi NIK & Formulir Permohonan Surat
+  // 4. Privasi NIK & Formulir Permohonan Surat (Wajib No. HP atau Gmail)
   const pesanAwalNik =
     "Perlindungan Privasi: NIK tidak disimpan di perangkat ini dan akan disamarkan di layar publik (contoh: 3524********0001).";
 
@@ -282,11 +300,21 @@
       const dusun = document.getElementById("pilih-dusun").value;
       const jenisSurat = document.getElementById("pilih-jenis-surat").value;
       const whatsapp = document.getElementById("input-wa").value.trim();
+      const email = (document.getElementById("input-email-surat") || {}).value
+        ? document.getElementById("input-email-surat").value.trim()
+        : "";
       const keperluan = document.getElementById("input-keperluan").value.trim();
       const nikTersamarkan =
         typeof samarkanNIK === "function" ? samarkanNIK(nikAsli) : "****";
 
-      if (DESA_CONFIG.keamananPrivasi.simpanNikDiLocalStorage === false) {
+      if (!kontakValid(whatsapp, email)) {
+        kotakHasil.style.display = "block";
+        kotakHasil.innerHTML =
+          "<h3>Kontak Wajib Diisi</h3><p>Harap isi minimal <strong>Nomor HP / WhatsApp</strong> atau <strong>alamat Gmail</strong> yang aktif.</p>";
+        return;
+      }
+
+      if (DESA_CONFIG.keamananPrivasi && DESA_CONFIG.keamananPrivasi.simpanNikDiLocalStorage === false) {
         localStorage.removeItem("nik_warga");
       }
 
@@ -306,16 +334,11 @@
             <p><strong>Nama Pemohon:</strong> ${nama} (${dusun})</p>
             <p><strong>NIK (Tersamarkan):</strong> ${nikTersamarkan}</p>
             <p><strong>Jenis Surat:</strong> ${jenisSurat}</p>
-            <p class="catatan-backend">
-              URL Google Apps Script belum diisi di js/config.js. Isi properti googleAppsScriptUrl agar data masuk ke Google Sheets.
-            </p>
           `;
         } else {
           const respon = await fetch(urlAppsScript, {
             method: "POST",
-            headers: {
-              "Content-Type": "text/plain;charset=utf-8"
-            },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
               aksi: "simpan_surat",
               nama_pemohon: nama,
@@ -323,12 +346,12 @@
               dusun: dusun,
               jenis_surat: jenisSurat,
               whatsapp: whatsapp,
+              email: email,
               keperluan: keperluan
             })
           });
 
           const hasil = await respon.json();
-
           if (!respon.ok || !hasil.sukses) {
             throw new Error(hasil.pesan || "Server menolak atau gagal memproses permohonan.");
           }
@@ -340,23 +363,15 @@
             <p><strong>NIK (Tersamarkan):</strong> ${hasil.nik_tersamarkan || nikTersamarkan}</p>
             <p><strong>Jenis Surat:</strong> ${jenisSurat}</p>
             <p><strong>Status Awal:</strong> ${hasil.status || "Menunggu Verifikasi"}</p>
-            <p class="catatan-backend">
-              Simpan kode layanan Anda untuk menanyakan proses surat ke perangkat desa.
-            </p>
           `;
         }
 
         formSurat.reset();
-        if (pratinjauNik) {
-          pratinjauNik.textContent = pesanAwalNik;
-        }
+        if (pratinjauNik) pratinjauNik.textContent = pesanAwalNik;
       } catch (error) {
         kotakHasil.innerHTML = `
           <h3>Pengiriman Belum Berhasil</h3>
           <p>${error.message}</p>
-          <p class="catatan-backend">
-            Periksa kembali koneksi internet, URL Web App di js/config.js, serta izin akses "Anyone" saat deploy Google Apps Script.
-          </p>
         `;
       } finally {
         if (tombolKirim) {
@@ -367,81 +382,7 @@
     });
   }
 
-  // 2. Fungsi Bantu Format Rupiah & Baca Sheet Publik
-  function formatRupiah(angka) {
-    const nilai = Number(angka) || 0;
-    return "Rp " + nilai.toLocaleString("id-ID");
-  }
-
-  async function ambilDataPublikSheet(namaSheet, dataCadangan) {
-    if (!urlAppsScript) {
-      return { data: dataCadangan, sumber: "contoh_lokal" };
-    }
-    try {
-      const pemisah = urlAppsScript.indexOf("?") === -1 ? "?" : "&";
-      const respon = await fetch(`${urlAppsScript}${pemisah}sheet=${encodeURIComponent(namaSheet)}`);
-      const hasil = await respon.json();
-      if (!respon.ok || !hasil.sukses || !Array.isArray(hasil.data)) {
-        throw new Error(hasil.pesan || "Data sheet tidak valid");
-      }
-      return { data: hasil.data, sumber: "google_sheets" };
-    } catch (err) {
-      return { data: dataCadangan, sumber: "cadangan_gagal_muat", error: err.message };
-    }
-  }
-
-  // 3. Render Berita & Pengumuman
-  const wadahBerita = document.getElementById("wadah-berita");
-  const statusBerita = document.getElementById("status-berita");
-
-  const contohBerita = [
-    {
-      tanggal: "2026-12-03",
-      kategori: "Pengumuman",
-      judul: "Pelayanan Administrasi Kependudukan & Surat Desa Sumurgayam",
-      ringkasan: "Warga dapat mengajukan permohonan surat keterangan secara daring melalui portal desa sebelum datang ke balai desa."
-    },
-    {
-      tanggal: "2026-12-01",
-      kategori: "Berita",
-      judul: "Koordinasi Pembangunan & Potensi Wilayah Antar Dusun",
-      ringkasan: "Pembahasan rencana kerja dan pemberdayaan warga di Dusun Sumurgayam, Dusun Padeg, dan Dusun Sumuran."
-    }
-  ];
-
-  function renderBerita(daftar) {
-    if (!wadahBerita) return;
-    wadahBerita.innerHTML = "";
-    if (!daftar.length) {
-      wadahBerita.innerHTML = "<p>Belum ada berita atau pengumuman yang diterbitkan.</p>";
-      return;
-    }
-    daftar.forEach((item) => {
-      const artikel = document.createElement("article");
-      artikel.className = "kartu-berita";
-      artikel.innerHTML = `
-        <div class="meta-berita">
-          <span class="lencana-berita">${item.kategori || "Informasi"}</span>
-          <span>${item.tanggal || ""}</span>
-        </div>
-        <h3>${item.judul || "Judul Informasi Desa"}</h3>
-        <p>${item.ringkasan || ""}</p>
-      `;
-      wadahBerita.appendChild(artikel);
-    });
-  }
-
-  ambilDataPublikSheet("berita_pengumuman", contohBerita).then((res) => {
-    renderBerita(res.data);
-    if (statusBerita) {
-      statusBerita.textContent =
-        res.sumber === "google_sheets"
-          ? `Menampilkan ${res.data.length} informasi terbit dari Google Sheets (tab berita_pengumuman).`
-          : "Menampilkan data contoh awal (hubungkan URL Apps Script di js/config.js untuk memuat berita live dari Google Sheets).";
-    }
-  });
-
-  // 4. Render Potensi Desa & UMKM
+  // 5. Render Potensi Desa & UMKM Publik (dengan Foto / Pamflet)
   const wadahPotensi = document.getElementById("wadah-potensi");
   const statusPotensi = document.getElementById("status-potensi");
 
@@ -451,14 +392,8 @@
       kategori: "UMKM",
       dusun: "Dusun Sumurgayam",
       pemilik_kontak: "Kelompok Usaha Warga",
-      deskripsi: "Produk olahan hasil laut lokal yang siap dipasarkan dan dikembangkan."
-    },
-    {
-      nama_usaha: "Pertanian & Hortikultura Dusun Padeg",
-      kategori: "Pertanian",
-      dusun: "Dusun Padeg",
-      pemilik_kontak: "Kelompok Tani Desa",
-      deskripsi: "Pengelolaan lahan produktif warga untuk mendukung ketahanan pangan desa."
+      deskripsi: "Produk olahan hasil laut lokal yang siap dipasarkan dan dikembangkan.",
+      foto_pamflet: "assets/banner-desa.jpg"
     }
   ];
 
@@ -470,13 +405,17 @@
       return;
     }
     daftar.forEach((item) => {
+      const urlGambar = String(item.foto_pamflet || item.url_pamflet || item.gambar || "").trim();
       const kartu = document.createElement("article");
-      kartu.className = "kartu-item";
+      kartu.className = "kartu-item kartu-media";
       kartu.innerHTML = `
-        <span class="lencana-kategori">${item.kategori || "Potensi Desa"}</span>
-        <h3>${item.nama_usaha || "Usaha Warga"}</h3>
-        <div class="meta-item">${item.dusun || ""} ${item.pemilik_kontak ? "• " + item.pemilik_kontak : ""}</div>
-        <p>${item.deskripsi || ""}</p>
+        ${urlGambar ? `<img src="${urlGambar}" alt="${item.nama_usaha || "Pamflet UMKM"}" class="gambar-pamflet" loading="lazy" />` : ""}
+        <div class="isi-kartu-media">
+          <span class="lencana-kategori">${item.kategori || "Potensi Desa"}</span>
+          <h3>${item.nama_usaha || "Usaha Warga"}</h3>
+          <div class="meta-item">${item.dusun || ""} ${item.pemilik_kontak ? "• " + item.pemilik_kontak : ""}</div>
+          <p>${item.deskripsi || ""}</p>
+        </div>
       `;
       wadahPotensi.appendChild(kartu);
     });
@@ -487,12 +426,13 @@
     if (statusPotensi) {
       statusPotensi.textContent =
         res.sumber === "google_sheets"
-          ? `Menampilkan ${res.data.length} data aktif dari Google Sheets (tab potensi_umkm).`
-          : "Menampilkan data contoh awal (hubungkan URL Apps Script di js/config.js untuk memuat data live dari Google Sheets).";
+          ? `Menampilkan ${res.data.length} UMKM & potensi terverifikasi.`
+          : "Menampilkan data contoh awal.";
     }
   });
 
-  // 5. Render Transparansi Anggaran
+  // 6. Render Transparansi Anggaran & Kegiatan (dengan Foto / Pamflet + Tabel)
+  const wadahTransparansi = document.getElementById("wadah-transparansi");
   const badanTabelAnggaran = document.getElementById("badan-tabel-anggaran");
   const statusAnggaran = document.getElementById("status-anggaran");
 
@@ -502,18 +442,33 @@
       sumber_dana: "Dana Desa",
       pagu_anggaran: 150000000,
       realisasi: 95000000,
-      status_proyek: "Sedang Berjalan"
-    },
-    {
-      uraian_program: "Operasional Pelayanan & Pemberdayaan Masyarakat",
-      sumber_dana: "ADD",
-      pagu_anggaran: 80000000,
-      realisasi: 60000000,
-      status_proyek: "Sedang Berjalan"
+      status_proyek: "Sedang Berjalan",
+      foto_pamflet: "assets/banner-desa.jpg"
     }
   ];
 
   function renderAnggaran(daftar) {
+    if (wadahTransparansi) {
+      const itemBergambar = daftar.filter((b) =>
+        String(b.foto_pamflet || b.url_pamflet || b.gambar || "").trim()
+      );
+      wadahTransparansi.innerHTML = itemBergambar
+        .map((b) => {
+          const urlGambar = String(b.foto_pamflet || b.url_pamflet || b.gambar || "").trim();
+          return `
+            <article class="kartu-media">
+              <img src="${urlGambar}" alt="${b.uraian_program || "Pamflet Anggaran"}" class="gambar-pamflet" loading="lazy" />
+              <div class="isi-kartu-media">
+                <span class="lencana-kategori">${b.sumber_dana || "APBDes"}</span>
+                <h3>${b.uraian_program || "-"}</h3>
+                <p>Pagu: ${formatRupiah(b.pagu_anggaran)} • Realisasi: ${formatRupiah(b.realisasi)}</p>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
     if (!badanTabelAnggaran) return;
     badanTabelAnggaran.innerHTML = "";
     if (!daftar.length) {
@@ -534,109 +489,173 @@
     });
   }
 
-    function kontakValid(hp, email) {
-  const hpBersih = String(hp || "").replace(/\D/g, "");
-  const emailBersih = String(email || "").trim();
-  const emailCocok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBersih);
-  const hpCocok = hpBersih.length >= 9;
-  return hpCocok || emailCocok;
-}
-
-function bacaFileKeDataUrl(fileInput, maksMb) {
-  const batasMb = maksMb || 2;
-  return new Promise((resolve, reject) => {
-    const file = fileInput && fileInput.files && fileInput.files[0];
-    if (!file) {
-      resolve(null);
-      return;
-    }
-    if (!file.type.startsWith("image/")) {
-      reject(new Error("Berkas harus berupa gambar/foto/pamflet."));
-      return;
-    }
-    if (file.size > batasMb * 1024 * 1024) {
-      reject(new Error(`Ukuran gambar maksimal ${batasMb} MB.`));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const hasil = String(reader.result || "");
-      const base64 = hasil.includes(",") ? hasil.split(",")[1] : "";
-      resolve({
-        nama_file: file.name,
-        tipe_mime: file.type,
-        base64: base64,
-        preview_url: hasil
-      });
-    };
-    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
-    reader.readAsDataURL(file);
-  });
-}
-
-function renderSejarahDesa(sejarah) {
-  if (!sejarah) return;
-  const elJudul = document.getElementById("judul-sejarah-desa");
-  const elRingkasan = document.getElementById("ringkasan-sejarah-desa");
-  const elTonggak = document.getElementById("daftar-tonggak-sejarah");
-  if (elJudul && sejarah.judul) elJudul.textContent = sejarah.judul;
-  if (elRingkasan && sejarah.ringkasan) elRingkasan.textContent = sejarah.ringkasan;
-  if (elTonggak && Array.isArray(sejarah.tonggak)) {
-    elTonggak.innerHTML = sejarah.tonggak
-      .map(
-        (t) => `
-        <article class="item-sejarah">
-          <strong>${t.periode || ""}</strong>
-          <p>${t.catatan || ""}</p>
-        </article>
-      `
-      )
-      .join("");
-  }
-}
-
-function renderSotkLengkap(daftar) {
-  const wadah = document.getElementById("wadah-sotk");
-  if (!wadah || !Array.isArray(daftar)) return;
-  wadah.innerHTML = daftar
-    .map(
-      (orang) => `
-      <article class="kartu-sotk">
-        <img src="${orang.foto || "assets/icon-192.png"}" alt="Foto ${orang.nama || "Aparatur"}" class="foto-sotk" />
-        <h3 class="nama-sotk">${orang.nama || "-"}</h3>
-        <p class="jabatan-sotk">${orang.jabatan || "-"}</p>
-      </article>
-    `
-    )
-    .join("");
-}
-
-function renderKartuDenganGambar(idWadah, daftar, ambilJudul, ambilSub, ambilGambar) {
-  const wadah = document.getElementById(idWadah);
-  if (!wadah || !Array.isArray(daftar)) return;
-  wadah.innerHTML = daftar
-    .map((item) => {
-      const urlGambar = ambilGambar(item) || "assets/banner-desa.jpg";
-      return `
-        <article class="kartu-media">
-          <img src="${urlGambar}" alt="${ambilJudul(item)}" class="gambar-pamflet" />
-          <div class="isi-kartu-media">
-            <h3>${ambilJudul(item)}</h3>
-            <p>${ambilSub(item)}</p>
-          </div>
-        </article>
-      `;
-    })
-    .join("");
-}
-
   ambilDataPublikSheet("transparansi_anggaran", contohAnggaran).then((res) => {
     renderAnggaran(res.data);
     if (statusAnggaran) {
       statusAnggaran.textContent =
         res.sumber === "google_sheets"
-          ? `Menampilkan ${res.data.length} program anggaran dari Google Sheets (tab transparansi_anggaran).`
-          : "Menampilkan data contoh awal (hubungkan URL Apps Script di js/config.js untuk memuat data live dari Google Sheets).";
+          ? `Menampilkan ${res.data.length} program anggaran dari Google Sheets.`
+          : "Menampilkan data contoh awal.";
     }
   });
+
+  // 7. Pergantian Tab & Pengiriman Form Masukan Warga / Pendaftaran UMKM (Foto + No. HP/Gmail Wajib)
+  const tabMasukan = document.getElementById("tab-form-masukan");
+  const tabUmkm = document.getElementById("tab-form-umkm");
+  const formMasukan = document.getElementById("form-masukan-warga");
+  const formUmkm = document.getElementById("form-daftar-umkm");
+  const kotakHasilWarga = document.getElementById("hasil-aspirasi-umkm");
+
+  if (tabMasukan && tabUmkm && formMasukan && formUmkm) {
+    tabMasukan.addEventListener("click", function () {
+      tabMasukan.classList.add("aktif");
+      tabUmkm.classList.remove("aktif");
+      formMasukan.style.display = "grid";
+      formUmkm.style.display = "none";
+      if (kotakHasilWarga) kotakHasilWarga.style.display = "none";
+    });
+
+    tabUmkm.addEventListener("click", function () {
+      tabUmkm.classList.add("aktif");
+      tabMasukan.classList.remove("aktif");
+      formUmkm.style.display = "grid";
+      formMasukan.style.display = "none";
+      if (kotakHasilWarga) kotakHasilWarga.style.display = "none";
+    });
+  }
+
+  async function kirimDataWarga(payload, tombol, judulSukses) {
+    if (!kotakHasilWarga) return false;
+    kotakHasilWarga.style.display = "block";
+    kotakHasilWarga.innerHTML = "<p>Mengirim data dan foto ke sistem desa...</p>";
+    if (tombol) {
+      tombol.disabled = true;
+      tombol.textContent = "Mengirim...";
+    }
+
+    try {
+      if (!urlAppsScript) {
+        const kodeSimulasi = "WRG-" + Date.now().toString().slice(-5);
+        kotakHasilWarga.innerHTML = `
+          <h3>${judulSukses} (Simulasi Lokal)</h3>
+          <p><strong>Kode Referensi:</strong> ${kodeSimulasi}</p>
+        `;
+      } else {
+        const respon = await fetch(urlAppsScript, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const hasil = await respon.json();
+        if (!respon.ok || !hasil.sukses) {
+          throw new Error(hasil.pesan || "Gagal menyimpan data ke server.");
+        }
+        kotakHasilWarga.innerHTML = `
+          <h3>${judulSukses}</h3>
+          <p><strong>Kode Referensi:</strong> ${hasil.kode_layanan || "TERCATAT"}</p>
+          <p><strong>Status:</strong> ${hasil.status || "Menunggu Moderasi / ACC"}</p>
+          <p class="catatan-backend">Terima kasih atas partisipasi warga Desa Sumurgayam.</p>
+        `;
+      }
+      return true;
+    } catch (err) {
+      kotakHasilWarga.innerHTML = `
+        <h3>Pengiriman Belum Berhasil</h3>
+        <p>${err.message}</p>
+      `;
+      return false;
+    } finally {
+      if (tombol) {
+        tombol.disabled = false;
+        tombol.textContent =
+          payload.aksi === "simpan_masukan" ? "Kirim Masukan Warga" : "Ajukan Pendaftaran UMKM";
+      }
+    }
+  }
+
+  if (formMasukan) {
+    formMasukan.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const hp = document.getElementById("masukan-hp").value.trim();
+      const email = document.getElementById("masukan-email").value.trim();
+
+      if (!kontakValid(hp, email)) {
+        if (kotakHasilWarga) {
+          kotakHasilWarga.style.display = "block";
+          kotakHasilWarga.innerHTML =
+            "<h3>Kontak Wajib Diisi</h3><p>Harap isi minimal <strong>No. HP / WhatsApp</strong> atau <strong>alamat Gmail</strong> aktif sebelum mengirim masukan.</p>";
+        }
+        return;
+      }
+
+      try {
+        const fotoObj = await bacaFileKeDataUrl(document.getElementById("masukan-foto"));
+        const sukses = await kirimDataWarga(
+          {
+            aksi: "simpan_masukan",
+            nama_warga: document.getElementById("masukan-nama").value.trim(),
+            dusun: document.getElementById("masukan-dusun").value,
+            no_hp: hp,
+            email: email,
+            topik: document.getElementById("masukan-topik").value,
+            isi_masukan: document.getElementById("masukan-isi").value.trim(),
+            foto_pamflet: fotoObj,
+            status: "Menunggu Moderasi"
+          },
+          document.getElementById("tombol-kirim-masukan"),
+          "Masukan Warga Berhasil Dikirim"
+        );
+        if (sukses) formMasukan.reset();
+      } catch (errFile) {
+        if (kotakHasilWarga) {
+          kotakHasilWarga.style.display = "block";
+          kotakHasilWarga.innerHTML = `<h3>Lampiran Foto Tidak Valid</h3><p>${errFile.message}</p>`;
+        }
+      }
+    });
+  }
+
+  if (formUmkm) {
+    formUmkm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const hp = document.getElementById("umkm-hp").value.trim();
+      const email = document.getElementById("umkm-email").value.trim();
+
+      if (!kontakValid(hp, email)) {
+        if (kotakHasilWarga) {
+          kotakHasilWarga.style.display = "block";
+          kotakHasilWarga.innerHTML =
+            "<h3>Kontak Wajib Diisi</h3><p>Harap isi minimal <strong>No. HP / WhatsApp</strong> atau <strong>alamat Gmail</strong> aktif sebelum mendaftarkan UMKM.</p>";
+        }
+        return;
+      }
+
+      try {
+        const fotoObj = await bacaFileKeDataUrl(document.getElementById("umkm-pamflet"));
+        const sukses = await kirimDataWarga(
+          {
+            aksi: "daftar_umkm",
+            nama_usaha: document.getElementById("umkm-nama-usaha").value.trim(),
+            kategori: document.getElementById("umkm-kategori").value,
+            dusun: document.getElementById("umkm-dusun").value,
+            pemilik_kontak: document.getElementById("umkm-pemilik").value.trim(),
+            no_hp: hp,
+            email: email,
+            deskripsi: document.getElementById("umkm-deskripsi").value.trim(),
+            foto_pamflet: fotoObj,
+            tampil_publik: "TIDAK",
+            status_verifikasi: "Menunggu ACC"
+          },
+          document.getElementById("tombol-kirim-umkm"),
+          "Pendaftaran UMKM Berhasil Diajukan"
+        );
+        if (sukses) formUmkm.reset();
+      } catch (errFile) {
+        if (kotakHasilWarga) {
+          kotakHasilWarga.style.display = "block";
+          kotakHasilWarga.innerHTML = `<h3>Lampiran Foto/Pamflet Tidak Valid</h3><p>${errFile.message}</p>`;
+        }
+      }
+    });
+  }
 })();

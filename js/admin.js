@@ -114,7 +114,7 @@
         return `
           <tr>
             <td>${escapeHtml(item.kode_layanan || "-")}</td>
-            <td>${escapeHtml(item.waktu_kirim || "-")}</td>
+            <td>${escapeHtml(item.tanggal_pengajuan || item.waktu_kirim || "-")}</td>
             <td>${escapeHtml(item.nama_pemohon || "-")}</td>
             <td>${escapeHtml(nikTampil)}</td>
             <td>${escapeHtml(item.dusun || "-")}</td>

@@ -461,4 +461,26 @@ if (formTokenAdmin) {
     muatRekapAdmin();
   });
 }
+ const formTokenAdmin = document.getElementById("form-token-admin");
+  if (formTokenAdmin) {
+    formTokenAdmin.addEventListener("submit", function (e) {
+      e.preventDefault();
+      muatRekapAdmin();
+    });
+  }
+
+  if (btnMuat) {
+    btnMuat.addEventListener("click", function (e) {
+      e.preventDefault();
+      muatRekapAdmin();
+    });
+  }
+
+  if (btnHapusToken && elToken) {
+    btnHapusToken.addEventListener("click", function () {
+      elToken.value = "";
+      if (elStatus) elStatus.textContent = "Kolom token dibersihkan.";
+    });
+  }
+})(); 
 })();

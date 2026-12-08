@@ -454,10 +454,6 @@
     });
   }
 
-  if (btnMuat) {
-    btnMuat.addEventListener("click", muatRekapAdmin);
-  }
-
   const formTokenAdmin = document.getElementById("form-token-admin");
 if (formTokenAdmin) {
   formTokenAdmin.addEventListener("submit", function (e) {

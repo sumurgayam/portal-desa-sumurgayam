@@ -455,13 +455,6 @@
   }
 
   const formTokenAdmin = document.getElementById("form-token-admin");
-if (formTokenAdmin) {
-  formTokenAdmin.addEventListener("submit", function (e) {
-    e.preventDefault();
-    muatRekapAdmin();
-  });
-}
- const formTokenAdmin = document.getElementById("form-token-admin");
   if (formTokenAdmin) {
     formTokenAdmin.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -482,5 +475,5 @@ if (formTokenAdmin) {
       if (elStatus) elStatus.textContent = "Kolom token dibersihkan.";
     });
   }
-})(); 
+})();
 })();

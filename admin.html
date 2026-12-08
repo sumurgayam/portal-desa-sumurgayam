@@ -45,16 +45,11 @@
       <p>
         Masukkan token operator (<code>ADMIN_TOKEN</code> dari Script Properties Google Apps Script) untuk memuat rekap, melakukan ACC/Tolak moderasi, dan memperbarui data publik desa.
       </p>
-     <form id="form-token-admin" class="baris-token">
-      <input
-        type="password"
-        id="input-token-admin"
-        placeholder="Masukkan token operator desa"
-        autocomplete="current-password"
-      />
-      <button type="submit" id="tombol-muat-admin" class="tombol-utama">Muat Rekap Data</button>
-      <button type="button" id="tombol-bersihkan-token" class="tombol-sekunder">Hapus Token</button>
-    </form>
+      <div class="baris-token">
+        <input type="password" id="input-token-admin" placeholder="Masukkan token operator desa" autocomplete="off" />
+        <button type="button" id="tombol-muat-admin" class="tombol-utama">Muat Rekap Data</button>
+        <button type="button" id="tombol-bersihkan-token" class="tombol-sekunder">Hapus Token</button>
+      </div>
       <p id="status-koneksi-admin" class="meta-item" style="margin-top: 0.6rem;">
         Belum memuat data rekap. Masukkan token operator lalu klik "Muat Rekap Data".
       </p>

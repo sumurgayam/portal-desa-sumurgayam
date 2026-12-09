@@ -240,7 +240,7 @@
 
     try {
       const paramToken = `&token=${encodeURIComponent(token)}`;
-      const paramToken = token ? `&token=${encodeURIComponent(token)}` : "";
+      const url = `${urlAppsScript}?aksi=rekap_admin${paramToken}`;
       const respon = await fetch(url);
       const hasil = await respon.json();
 

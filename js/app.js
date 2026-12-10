@@ -30,6 +30,32 @@
     elLokasi.textContent = `${identitas.namaResmi}, ${identitas.kecamatan}, ${identitas.kabupaten}, ${identitas.provinsi}`;
   }
 
+  // Konversi otomatis tautan Google Drive (uc?export=view / file/d/...) ke thumbnail publik agar tampil stabil di <img>
+  function normalisasiUrlGambar(urlMentah) {
+    const url = String(urlMentah || "").trim();
+    if (!url) return "";
+    const cocokId =
+      url.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+      url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (cocokId && url.indexOf("drive.google.com") !== -1) {
+      return `https://drive.google.com/thumbnail?id=${cocokId[1]}&sz=w1200`;
+    }
+    return url;
+  }
+
+  function formatTanggalIndonesia(nilaiTanggal) {
+    if (!nilaiTanggal) return "";
+    const teks = String(nilaiTanggal).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(teks)) return teks;
+    const d = new Date(teks);
+    if (isNaN(d.getTime())) return teks;
+    return d.toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
   // Render kartu statistik ringkas
   if (elStatistik && Array.isArray(tampilan.statistikRingkas)) {
     elStatistik.innerHTML = "";
@@ -49,7 +75,7 @@
   const wadahBanner = document.getElementById("wadah-banner-utama");
   const imgUtama = document.getElementById("gambar-utama-desa");
   const ketGambar = document.getElementById("keterangan-gambar-desa");
-  const jalurGambarUtama = String(tampilan.gambarUtama || "").trim();
+  const jalurGambarUtama = normalisasiUrlGambar(tampilan.gambarUtama);
 
   if (wadahBanner && imgUtama && jalurGambarUtama) {
     imgUtama.src = jalurGambarUtama;
@@ -97,7 +123,6 @@
     elFooter.textContent = `© ${identitas.tahunAnggaranAktif} ${identitas.namaResmi} — Layanan Informasi & Administrasi Desa`;
   }
 
-  // Fungsi bantu validasi kontak wajib (No. HP atau Gmail), pembacaan file gambar, & ambil sheet publik
   function kontakValid(hp, email) {
     const hpBersih = String(hp || "").replace(/\D/g, "");
     const emailBersih = String(email || "").trim();
@@ -195,11 +220,12 @@
       return;
     }
     daftar.forEach((orang) => {
-      const urlFoto = String(orang.foto || orang.url_foto || "assets/icon-192.png").trim();
+      const urlFoto =
+        normalisasiUrlGambar(orang.foto || orang.url_foto) || "assets/icon-192.png";
       const kartu = document.createElement("article");
       kartu.className = "kartu-sotk";
       kartu.innerHTML = `
-        <img src="${urlFoto}" alt="Foto ${orang.nama || "Aparatur Desa"}" class="foto-sotk" loading="lazy" />
+        <img src="${urlFoto}" alt="Foto ${orang.nama || "Aparatur Desa"}" class="foto-sotk" loading="lazy" onerror="this.onerror=null;this.src='assets/icon-192.png';" />
         <h3 class="nama-sotk">${orang.nama || "-"}</h3>
         <p class="jabatan-sotk">${orang.jabatan || "Aparatur Desa"}</p>
       `;
@@ -238,23 +264,28 @@
       wadahBerita.innerHTML = "<p>Belum ada berita atau pengumuman yang diterbitkan.</p>";
       return;
     }
-    daftar.forEach((item) => {
-      const urlGambar = String(item.foto_pamflet || item.url_pamflet || item.gambar || "").trim();
-      const artikel = document.createElement("article");
-      artikel.className = "kartu-berita kartu-media";
-      artikel.innerHTML = `
-        ${urlGambar ? `<img src="${urlGambar}" alt="${item.judul || "Pamflet Informasi"}" class="gambar-pamflet" loading="lazy" />` : ""}
-        <div class="isi-kartu-media">
-          <div class="meta-berita">
-            <span class="lencana-berita">${item.kategori || "Informasi"}</span>
-            <span>${item.tanggal || ""}</span>
+    daftar
+      .slice()
+      .reverse()
+      .forEach((item) => {
+        const urlGambar = normalisasiUrlGambar(
+          item.foto_pamflet || item.url_pamflet || item.gambar || item.foto
+        );
+        const artikel = document.createElement("article");
+        artikel.className = "kartu-berita kartu-media";
+        artikel.innerHTML = `
+          ${urlGambar ? `<img src="${urlGambar}" alt="${item.judul || "Pamflet Informasi"}" class="gambar-pamflet" loading="lazy" onerror="this.style.display='none';" />` : ""}
+          <div class="isi-kartu-media">
+            <div class="meta-berita">
+              <span class="lencana-berita">${item.kategori || "Informasi"}</span>
+              <span>${formatTanggalIndonesia(item.tanggal)}</span>
+            </div>
+            <h3>${item.judul || "Judul Informasi Desa"}</h3>
+            <p>${item.ringkasan || ""}</p>
           </div>
-          <h3>${item.judul || "Judul Informasi Desa"}</h3>
-          <p>${item.ringkasan || ""}</p>
-        </div>
-      `;
-      wadahBerita.appendChild(artikel);
-    });
+        `;
+        wadahBerita.appendChild(artikel);
+      });
   }
 
   ambilDataPublikSheet("berita_pengumuman", contohBerita).then((res) => {
@@ -405,11 +436,13 @@
       return;
     }
     daftar.forEach((item) => {
-      const urlGambar = String(item.foto_pamflet || item.url_pamflet || item.gambar || "").trim();
+      const urlGambar = normalisasiUrlGambar(
+        item.foto_pamflet || item.url_pamflet || item.gambar || item.foto
+      );
       const kartu = document.createElement("article");
       kartu.className = "kartu-item kartu-media";
       kartu.innerHTML = `
-        ${urlGambar ? `<img src="${urlGambar}" alt="${item.nama_usaha || "Pamflet UMKM"}" class="gambar-pamflet" loading="lazy" />` : ""}
+        ${urlGambar ? `<img src="${urlGambar}" alt="${item.nama_usaha || "Pamflet UMKM"}" class="gambar-pamflet" loading="lazy" onerror="this.style.display='none';" />` : ""}
         <div class="isi-kartu-media">
           <span class="lencana-kategori">${item.kategori || "Potensi Desa"}</span>
           <h3>${item.nama_usaha || "Usaha Warga"}</h3>
@@ -450,14 +483,16 @@
   function renderAnggaran(daftar) {
     if (wadahTransparansi) {
       const itemBergambar = daftar.filter((b) =>
-        String(b.foto_pamflet || b.url_pamflet || b.gambar || "").trim()
+        normalisasiUrlGambar(b.foto_pamflet || b.url_pamflet || b.gambar || b.foto)
       );
       wadahTransparansi.innerHTML = itemBergambar
         .map((b) => {
-          const urlGambar = String(b.foto_pamflet || b.url_pamflet || b.gambar || "").trim();
+          const urlGambar = normalisasiUrlGambar(
+            b.foto_pamflet || b.url_pamflet || b.gambar || b.foto
+          );
           return `
             <article class="kartu-media">
-              <img src="${urlGambar}" alt="${b.uraian_program || "Pamflet Anggaran"}" class="gambar-pamflet" loading="lazy" />
+              <img src="${urlGambar}" alt="${b.uraian_program || "Pamflet Anggaran"}" class="gambar-pamflet" loading="lazy" onerror="this.style.display='none';" />
               <div class="isi-kartu-media">
                 <span class="lencana-kategori">${b.sumber_dana || "APBDes"}</span>
                 <h3>${b.uraian_program || "-"}</h3>

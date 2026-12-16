@@ -245,14 +245,15 @@ main {
 }
 
 .foto-sotk {
-  width: 96px;
-  height: 96px;
+  width: 140px;
+  height: 175px;
+  border-radius: 10px;
   object-fit: cover;
-  border-radius: 50%;
-  margin-bottom: 0.35rem;
+  object-position: top center;
   display: block;
-  border: 2px solid var(--biru-utama);
-  background-color: #f1f5f9;
+  margin: 0 auto 0.75rem auto;
+  border: 2px solid #d9e2ec;
+  background-color: #f0f4f8;
 }
 
 .nama-sotk {

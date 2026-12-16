@@ -393,31 +393,54 @@
   }
 
   const formAdminBerita = document.getElementById("form-admin-berita");
-  if (formAdminBerita) {
+  const hasilAdminBerita = document.getElementById("hasil-admin-berita");
+  const btnSimpanBerita = document.getElementById("btn-simpan-berita");
+
+  if (formAdminBerita && hasilAdminBerita) {
     formAdminBerita.addEventListener("submit", async function (e) {
       e.preventDefault();
-      const kotakHasil = document.getElementById("hasil-admin-berita");
+      const token = elToken ? elToken.value.trim() : "";
+      if (!token) {
+        hasilAdminBerita.style.display = "block";
+        hasilAdminBerita.innerHTML = "<h3>Token Diperlukan</h3><p>Masukkan token operator terlebih dahulu di bagian atas.</p>";
+        return;
+      }
+
+      hasilAdminBerita.style.display = "block";
+      hasilAdminBerita.innerHTML = "<p>Mengunggah pamflet dan menyimpan pengumuman ke Google Sheets...</p>";
+      if (btnSimpanBerita) {
+        btnSimpanBerita.disabled = true;
+        btnSimpanBerita.textContent = "Menyimpan...";
+      }
+
       try {
-        const fotoObj = await bacaFileKeDataUrl(document.getElementById("admin-berita-pamflet"));
-        const sukses = await kirimAksiAdmin(
-          {
+        const filePamflet = await bacaFileGambarAdmin(document.getElementById("admin-berita-pamflet"));
+        const respon = await fetch(urlAppsScript, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
             aksi: "simpan_berita",
-            judul: document.getElementById("admin-berita-judul").value.trim(),
+            token: token,
             kategori: document.getElementById("admin-berita-kategori").value,
+            judul: document.getElementById("admin-berita-judul").value.trim(),
             tanggal: document.getElementById("admin-berita-tanggal").value,
             status_terbit: document.getElementById("admin-berita-status").value,
             ringkasan: document.getElementById("admin-berita-ringkasan").value.trim(),
-            foto_pamflet: fotoObj
-          },
-          kotakHasil,
-          document.getElementById("btn-simpan-berita"),
-          "Simpan Berita / Pengumuman"
-        );
-        if (sukses) formAdminBerita.reset();
-      } catch (errFile) {
-        if (kotakHasil) {
-          kotakHasil.style.display = "block";
-          kotakHasil.innerHTML = `<h3>Lampiran Pamflet Tidak Valid</h3><p>${escapeHtml(errFile.message)}</p>`;
+            foto_pamflet: filePamflet
+          })
+        });
+        const hasil = await respon.json();
+        if (!respon.ok || !hasil.sukses) {
+          throw new Error(hasil.pesan || "Gagal menyimpan pengumuman.");
+        }
+        hasilAdminBerita.innerHTML = `<h3>Pengumuman Berhasil Disimpan</h3><p>${hasil.pesan || "Data dan pamflet sudah masuk ke Google Sheets."}</p>`;
+        formAdminBerita.reset();
+      } catch (err) {
+        hasilAdminBerita.innerHTML = `<h3>Gagal Menyimpan</h3><p>${err.message}</p>`;
+      } finally {
+        if (btnSimpanBerita) {
+          btnSimpanBerita.disabled = false;
+          btnSimpanBerita.textContent = "Simpan & Terbitkan Pengumuman";
         }
       }
     });

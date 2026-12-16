@@ -245,6 +245,30 @@
           </select>
         </div>
         <div class="grup-input">
+          <label for="admin-berita-judul">Judul Berita / Pengumuman</label>
+          <input type="text" id="admin-berita-judul" placeholder="Contoh: Layanan Perekaman KTP-el Kabupaten Lamongan" required />
+        </div>
+        <div class="grup-input">
+          <label for="admin-berita-tanggal">Tanggal Terbit</label>
+          <input type="date" id="admin-berita-tanggal" required />
+        </div>
+        <div class="grup-input">
+          <label for="admin-berita-status">Status Tayang</label>
+          <select id="admin-berita-status" required>
+            <option value="Terbit">Terbit (Tampil di Beranda Warga)</option>
+            <option value="Draft">Draft (Simpan Sementara)</option>
+          </select>
+        </div>
+        <div class="grup-input">
+          <label for="admin-berita-ringkasan">Keterangan / Isi Pengumuman</label>
+          <textarea id="admin-berita-ringkasan" rows="4" placeholder="Tuliskan jadwal, lokasi, syarat, atau rincian pengumuman untuk warga..." required></textarea>
+        </div>
+        <button type="submit" id="btn-simpan-berita" class="tombol-utama">Simpan &amp; Terbitkan Pengumuman</button>
+      </form>
+      <div id="hasil-admin-berita" class="kotak-konfirmasi" role="status" aria-live="polite"></div>
+    </section>
+        </div>
+        <div class="grup-input">
           <label for="admin-
    <script src="js/config.js"></script>
   <script src="js/admin.js"></script>

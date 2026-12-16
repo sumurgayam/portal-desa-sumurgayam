@@ -288,17 +288,7 @@
       });
   }
 
-  ambilDataPublikSheet("berita_pengumuman", contohBerita).then((res) => {
-    renderBerita(res.data);
-    if (statusBerita) {
-      statusBerita.textContent =
-        res.sumber === "google_sheets"
-          ? `Menampilkan ${res.data.length} informasi terbit dari Google Sheets.`
-          : "Menampilkan data contoh awal.";
-    }
-  });
-
-  // 4. Privasi NIK & Formulir Permohonan Surat (Wajib No. HP atau Gmail)
+    // 4. Privasi NIK & Formulir Permohonan Surat (Wajib No. HP atau Gmail)
   const pesanAwalNik =
     "Perlindungan Privasi: NIK tidak disimpan di perangkat ini dan akan disamarkan di layar publik (contoh: 3524********0001).";
 

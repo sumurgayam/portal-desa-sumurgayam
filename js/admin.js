@@ -392,6 +392,36 @@
     });
   }
 
+  function bacaFileGambarAdmin(inputFile, maksMb = 2) {
+    return new Promise((resolve, reject) => {
+      const file = inputFile && inputFile.files && inputFile.files[0];
+      if (!file) {
+        resolve(null);
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        reject(new Error("Berkas harus berupa gambar atau pamflet."));
+        return;
+      }
+      if (file.size > maksMb * 1024 * 1024) {
+        reject(new Error(`Ukuran gambar maksimal ${maksMb} MB.`));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const hasil = String(reader.result || "");
+        const base64 = hasil.includes(",") ? hasil.split(",")[1] : "";
+        resolve({
+          nama_file: file.name,
+          tipe_mime: file.type,
+          base64: base64
+        });
+      };
+      reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+      reader.readAsDataURL(file);
+    });
+  }
+
   const formAdminBerita = document.getElementById("form-admin-berita");
   const hasilAdminBerita = document.getElementById("hasil-admin-berita");
   const btnSimpanBerita = document.getElementById("btn-simpan-berita");
